@@ -172,7 +172,15 @@ ACCOUNT_LOGIN_METHODS = {'email'}
 ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
-# Google credentials are added later (a SocialApp in admin or SOCIALACCOUNT_PROVIDERS['google']['APP']).
+# Google login. The two values come from Google Cloud Console; without them the Google button stays hidden.
+GOOGLE_CLIENT_ID = env('GOOGLE_CLIENT_ID', default='')
+GOOGLE_CLIENT_SECRET = env('GOOGLE_CLIENT_SECRET', default='')
+SOCIALACCOUNT_PROVIDERS = {
+    'google': {
+        'SCOPE': ['profile', 'email'],
+        **({'APP': {'client_id': GOOGLE_CLIENT_ID, 'secret': GOOGLE_CLIENT_SECRET}} if GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET else {}),
+    },
+}
 
 # Only people with the 'Can import questions' permission see the Import button (superusers always do).
 IMPORT_EXPORT_IMPORT_PERMISSION_CODE = 'import'
