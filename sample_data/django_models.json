@@ -1,0 +1,186 @@
+{
+  "course": {
+    "slug": "django",
+    "title": "Django",
+    "level": "intermediate",
+    "color": "green",
+    "description": "Build web apps with Python: models, views, templates and the admin."
+  },
+  "topics": [
+    {
+      "slug": "models-and-the-orm",
+      "title": "Models and the ORM",
+      "description": "Define data, query it efficiently and keep it consistent.",
+      "questions": [
+        {
+          "text": "Which expression returns every row of a model as a QuerySet?",
+          "difficulty": "easy",
+          "explanation": "`objects` is the model's default manager. `all()` returns a QuerySet, which is lazy: no SQL runs until you use the results.",
+          "use_case": "Listing records on a page, such as all courses on the home page.",
+          "code_example": "courses = Course.objects.all()    # no query yet\nfor c in courses:                 # the query runs here\n    print(c.title)",
+          "interview_question": "What does it mean that a QuerySet is lazy?",
+          "interview_answer": "Building or chaining a QuerySet does not touch the database. The SQL runs only when you evaluate it, for example by looping, calling `list()`, `len()` or `bool()`. The results are then cached on that QuerySet.",
+          "options": [
+            {
+              "text": "Course.all()"
+            },
+            {
+              "text": "Course.objects.all()",
+              "correct": true
+            },
+            {
+              "text": "Course.objects.get()"
+            },
+            {
+              "text": "Course.select()"
+            }
+          ]
+        },
+        {
+          "text": "What does `Course.objects.get(slug=\"python\")` do when no course matches?",
+          "difficulty": "medium",
+          "explanation": "`get` expects exactly one match. It raises `DoesNotExist` for none and `MultipleObjectsReturned` for more than one. Use `filter(...).first()` when none is acceptable.",
+          "use_case": "Loading the object for a detail page. `get_object_or_404` turns the exception into a 404 page.",
+          "code_example": "from django.shortcuts import get_object_or_404\n\ncourse = get_object_or_404(Course, slug=\"python\")\nmaybe = Course.objects.filter(slug=\"python\").first()    # None if missing",
+          "interview_question": "What is the difference between `get()` and `filter()`?",
+          "interview_answer": "`get` returns one object and raises an error unless exactly one matches. `filter` returns a QuerySet of zero or more matches and never raises for an empty result.",
+          "options": [
+            {
+              "text": "Returns None"
+            },
+            {
+              "text": "Returns an empty QuerySet"
+            },
+            {
+              "text": "Raises Course.DoesNotExist",
+              "correct": true
+            },
+            {
+              "text": "Returns the first course"
+            }
+          ]
+        },
+        {
+          "text": "What problem does `select_related(\"course\")` solve?",
+          "difficulty": "medium",
+          "explanation": "Without it, reading `topic.course` inside a loop runs one query per topic (the N+1 problem). `select_related` joins the tables and fetches the related row in the same query.",
+          "use_case": "Any list page that shows a related object's name, such as topics with their course titles.",
+          "code_example": "topics = Topic.objects.select_related(\"course\")\nfor t in topics:\n    print(t.course.title)    # no extra query per topic",
+          "interview_question": "When do you use `prefetch_related` instead?",
+          "interview_answer": "For many-to-many and reverse foreign keys (one-to-many), where a join would multiply the rows. It runs one extra query for the related objects and joins them in Python.",
+          "options": [
+            {
+              "text": "It makes inserts and updates run faster by batching them"
+            },
+            {
+              "text": "It avoids one extra query per row when reading a foreign key",
+              "correct": true
+            },
+            {
+              "text": "It adds a database index on the course column automatically"
+            },
+            {
+              "text": "It keeps the query results cached between separate requests"
+            }
+          ]
+        },
+        {
+          "text": "What does `on_delete=models.PROTECT` do?",
+          "difficulty": "medium",
+          "explanation": "`PROTECT` raises `ProtectedError` when you try to delete an object that others still point to. `CASCADE` would delete those objects too.",
+          "use_case": "This quiz app protects questions that were answered, so old results can never change.",
+          "code_example": "class Attempt(models.Model):\n    question = models.ForeignKey(Question, on_delete=models.PROTECT)",
+          "interview_question": "Compare CASCADE, PROTECT and SET_NULL.",
+          "interview_answer": "CASCADE deletes the dependent rows too. PROTECT blocks the delete with an error. SET_NULL keeps the rows and sets the foreign key to NULL (the field must allow null). Choose by asking what should happen to the children.",
+          "options": [
+            {
+              "text": "Deletes the related objects together with the parent row"
+            },
+            {
+              "text": "Stops you from deleting the parent while related objects exist",
+              "correct": true
+            },
+            {
+              "text": "Keeps the related rows and sets their foreign key to NULL"
+            },
+            {
+              "text": "Does nothing unless the parent is also marked as read-only"
+            }
+          ]
+        },
+        {
+          "text": "Which command creates migration files after you change a model?",
+          "difficulty": "easy",
+          "explanation": "`makemigrations` writes migration files that describe your model changes. `migrate` applies them to the database.",
+          "use_case": "Every time you add a field, such as the `color` on this app's courses.",
+          "code_example": "python manage.py makemigrations\npython manage.py migrate",
+          "interview_question": "Why are migration files committed to version control?",
+          "interview_answer": "They are the history of the schema. Every developer and every server applies the same steps in the same order, so databases stay in sync. Never edit one that has already been applied elsewhere.",
+          "options": [
+            {
+              "text": "python manage.py migrate"
+            },
+            {
+              "text": "python manage.py makemigrations",
+              "correct": true
+            },
+            {
+              "text": "python manage.py syncdb"
+            },
+            {
+              "text": "python manage.py runserver"
+            }
+          ]
+        },
+        {
+          "text": "What does `F(\"stock\") - 1` let you do in an update?",
+          "difficulty": "hard",
+          "explanation": "An `F` expression refers to a column's value inside the database. The update runs as one SQL statement, so two requests cannot overwrite each other with stale numbers.",
+          "use_case": "Counters such as page views or stock levels, where many requests update the same row at once.",
+          "code_example": "from django.db.models import F\n\nProduct.objects.filter(pk=1).update(stock=F(\"stock\") - 1)",
+          "interview_question": "What race condition does `F()` avoid?",
+          "interview_answer": "Read-modify-write: two requests both read stock = 5, both write 4, and one decrement is lost. With `F`, the database runs `stock = stock - 1` for each, so both apply.",
+          "options": [
+            {
+              "text": "Format the stock value as a string before it is saved"
+            },
+            {
+              "text": "Do arithmetic in the database without reading the value first",
+              "correct": true
+            },
+            {
+              "text": "Cache the stock value in memory for later requests"
+            },
+            {
+              "text": "Join the stock table with another table during the update"
+            }
+          ]
+        },
+        {
+          "text": "What does `unique=True` on a model field create?",
+          "difficulty": "medium",
+          "explanation": "It adds a database-level constraint, so duplicates are rejected even when some code path skips validation.",
+          "use_case": "Email addresses for accounts. This project's User model makes `email` unique so that Google login can identify people.",
+          "code_example": "class User(AbstractUser):\n    email = models.EmailField(unique=True)",
+          "interview_question": "Why enforce uniqueness in the database and not only in forms?",
+          "interview_answer": "Forms can be skipped by scripts, admin imports and by race conditions between two requests. A database constraint is the only check that always runs, so it is the final guard.",
+          "options": [
+            {
+              "text": "Only a form check"
+            },
+            {
+              "text": "A unique constraint in the database",
+              "correct": true
+            },
+            {
+              "text": "An index without a constraint"
+            },
+            {
+              "text": "Nothing"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

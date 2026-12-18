@@ -1,0 +1,210 @@
+{
+  "course": {
+    "slug": "sql",
+    "title": "SQL",
+    "level": "beginner",
+    "color": "teal",
+    "description": "Ask a database questions: select, filter, sort, group and join."
+  },
+  "topics": [
+    {
+      "slug": "select-basics",
+      "title": "SELECT basics",
+      "description": "Read rows, pick columns, filter, sort, group and join.",
+      "questions": [
+        {
+          "text": "Which statement reads all columns from a table named `students`?",
+          "difficulty": "easy",
+          "explanation": "`SELECT` chooses columns and `FROM` names the table. `*` means every column.",
+          "use_case": "Quickly looking at what a table contains while exploring a database. In application code, list the columns you need instead of using `*`.",
+          "code_example": "SELECT * FROM students;\nSELECT name, marks FROM students;",
+          "interview_question": "Why is `SELECT *` discouraged in application code?",
+          "interview_answer": "It reads columns you do not need, which wastes network and memory, and it changes behaviour when someone adds or reorders columns. Listing the columns makes the query explicit and lets the database use covering indexes.",
+          "options": [
+            {
+              "text": "GET ALL FROM students;"
+            },
+            {
+              "text": "SELECT * FROM students;",
+              "correct": true
+            },
+            {
+              "text": "SHOW students;"
+            },
+            {
+              "text": "OPEN students;"
+            }
+          ]
+        },
+        {
+          "text": "Which clause filters rows before they are returned?",
+          "difficulty": "easy",
+          "explanation": "`WHERE` keeps only the rows that match a condition. `HAVING` filters groups after `GROUP BY`.",
+          "use_case": "Finding one customer's orders, or only the exam results above the pass mark.",
+          "code_example": "SELECT name, marks\nFROM students\nWHERE marks >= 40;",
+          "interview_question": "What is the difference between `WHERE` and `HAVING`?",
+          "interview_answer": "`WHERE` filters individual rows before grouping. `HAVING` filters groups after aggregation, so it can use functions like `COUNT` or `AVG`.",
+          "options": [
+            {
+              "text": "ORDER BY"
+            },
+            {
+              "text": "WHERE",
+              "correct": true
+            },
+            {
+              "text": "GROUP BY"
+            },
+            {
+              "text": "LIMIT"
+            }
+          ]
+        },
+        {
+          "text": "What does `ORDER BY marks DESC` do?",
+          "difficulty": "easy",
+          "explanation": "`ORDER BY` sorts the result. `DESC` means descending, so the highest value comes first. Without `DESC`, the order is ascending.",
+          "use_case": "Leaderboards, newest-first lists and most-expensive-first product pages.",
+          "code_example": "SELECT name, marks\nFROM students\nORDER BY marks DESC\nLIMIT 3;",
+          "interview_question": "Without `ORDER BY`, in what order do rows come back?",
+          "interview_answer": "Not guaranteed. The database may return them in any order, and it can change between runs. If the order matters, always add `ORDER BY`.",
+          "options": [
+            {
+              "text": "Sorts the lowest marks first"
+            },
+            {
+              "text": "Sorts the highest marks first",
+              "correct": true
+            },
+            {
+              "text": "Deletes the marks column"
+            },
+            {
+              "text": "Groups the rows by marks"
+            }
+          ]
+        },
+        {
+          "text": "Which query counts the rows in `students`?",
+          "difficulty": "easy",
+          "explanation": "`COUNT(*)` counts rows. `COUNT(column)` counts only the rows where that column is not NULL.",
+          "use_case": "Dashboards: how many users signed up, how many orders came in today.",
+          "code_example": "SELECT COUNT(*) FROM students;\nSELECT COUNT(email) FROM students;    -- ignores rows with no email",
+          "interview_question": "What is the difference between `COUNT(*)` and `COUNT(column)`?",
+          "interview_answer": "`COUNT(*)` counts all rows. `COUNT(column)` skips rows where the column is NULL. `COUNT(DISTINCT column)` counts the unique non-NULL values.",
+          "options": [
+            {
+              "text": "SELECT SUM(*) FROM students;"
+            },
+            {
+              "text": "SELECT COUNT(*) FROM students;",
+              "correct": true
+            },
+            {
+              "text": "SELECT LENGTH(students);"
+            },
+            {
+              "text": "SELECT ROWS FROM students;"
+            }
+          ]
+        },
+        {
+          "text": "What does `WHERE city = NULL` return?",
+          "difficulty": "hard",
+          "explanation": "NULL means unknown, and nothing equals unknown, not even another NULL. The comparison is never true, so no rows match. Use `IS NULL` instead.",
+          "use_case": "Finding customers with no phone number, or orders that have not shipped. Writing `= NULL` is a classic bug that silently returns nothing.",
+          "code_example": "SELECT * FROM students WHERE city = NULL;        -- no rows, ever\nSELECT * FROM students WHERE city IS NULL;       -- correct\nSELECT * FROM students WHERE city IS NOT NULL;",
+          "interview_question": "What does `NULL = NULL` evaluate to?",
+          "interview_answer": "NULL (unknown), not true. That is why you must use `IS NULL`. It also means a `WHERE` condition that evaluates to NULL treats the row as not matching.",
+          "options": [
+            {
+              "text": "The rows where city is empty"
+            },
+            {
+              "text": "No rows at all",
+              "correct": true
+            },
+            {
+              "text": "Every row"
+            },
+            {
+              "text": "An error"
+            }
+          ]
+        },
+        {
+          "text": "Which query finds the average marks for each class?",
+          "difficulty": "medium",
+          "explanation": "`GROUP BY` splits the rows into groups, and an aggregate such as `AVG` is calculated for each group. Every selected column must be grouped or aggregated.",
+          "use_case": "Reports: sales per month, average rating per product, users per country.",
+          "code_example": "SELECT class, AVG(marks) AS average\nFROM students\nGROUP BY class\nORDER BY average DESC;",
+          "interview_question": "Why does `SELECT class, name, AVG(marks) FROM students GROUP BY class` fail in most databases?",
+          "interview_answer": "`name` is neither grouped nor aggregated, so the database does not know which name to show for the group. Add it to `GROUP BY`, or aggregate it (for example `MAX(name)`).",
+          "options": [
+            {
+              "text": "SELECT class, AVG(marks) FROM students ORDER BY class;"
+            },
+            {
+              "text": "SELECT class, AVG(marks) FROM students GROUP BY class;",
+              "correct": true
+            },
+            {
+              "text": "SELECT AVG(class, marks) FROM students GROUP BY class;"
+            },
+            {
+              "text": "SELECT class, AVERAGE(marks) FROM students GROUP BY class;"
+            }
+          ]
+        },
+        {
+          "text": "What does an INNER JOIN return?",
+          "difficulty": "medium",
+          "explanation": "An inner join keeps a row only when the join condition finds a partner in the other table. A LEFT JOIN would also keep unmatched left rows, filling the right side with NULL.",
+          "use_case": "Combining related data: each order with its customer's name, or each quiz attempt with its question text.",
+          "code_example": "SELECT o.id, c.name\nFROM orders o\nINNER JOIN customers c ON c.id = o.customer_id;",
+          "interview_question": "When would you use LEFT JOIN instead of INNER JOIN?",
+          "interview_answer": "When you want every row from the left table even if there is no match. For example, list all customers and their orders, including customers who never ordered (their order columns are NULL).",
+          "options": [
+            {
+              "text": "Only the rows that match in both tables",
+              "correct": true
+            },
+            {
+              "text": "All rows from the left table, matched or not"
+            },
+            {
+              "text": "All rows from both tables"
+            },
+            {
+              "text": "Every combination of rows from both tables"
+            }
+          ]
+        },
+        {
+          "text": "What does `LIMIT 5 OFFSET 10` do?",
+          "difficulty": "medium",
+          "explanation": "`OFFSET` skips rows and `LIMIT` caps how many come back. With `ORDER BY`, this is the basis of paging.",
+          "use_case": "Page 3 of a list with 5 items per page: skip 10, take 5.",
+          "code_example": "SELECT name FROM students\nORDER BY id\nLIMIT 5 OFFSET 10;    -- page 3 when each page has 5 rows",
+          "interview_question": "What is the downside of OFFSET for deep pages?",
+          "interview_answer": "The database still reads and throws away all the skipped rows, so later pages get slower. For large tables use keyset pagination: `WHERE id > last_seen_id ORDER BY id LIMIT 5`.",
+          "options": [
+            {
+              "text": "Returns the rows numbered 5 to 10 of the result"
+            },
+            {
+              "text": "Skips the first 10 rows and returns the next 5",
+              "correct": true
+            },
+            {
+              "text": "Returns 15 rows, starting from the beginning"
+            },
+            {
+              "text": "Deletes 10 rows and then returns the next 5"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

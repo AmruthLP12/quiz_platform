@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load quiz_extras %}
+{% block title %}Result · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+{% include "quizzes/_header.html" %}
+<p class="mt-2 font-display text-7xl font-extrabold leading-none sm:text-8xl"><span class="marker px-1">{{ session.score }}/{{ total }}</span></p>
+<p class="mt-4 text-lg">
+  {% if pct == 100 %}Every answer right.
+  {% elif pct >= 70 %}{{ pct }}% right. The misses are explained below.
+  {% else %}{{ pct }}% right. The explanations below show where it slipped.{% endif %}
+</p>
+<div class="mt-5 flex flex-col gap-2 sm:flex-row">
+  <form method="post" action="{% url 'quizzes:start' session.topic_id %}">
+    {% csrf_token %}
+    <c-button type="submit" class="w-full sm:w-auto">Try again with new questions</c-button>
+  </form>
+  <c-link-button href="{% url 'home' %}" variant="outline">All topics</c-link-button>
+</div>
+
+<h2 class="mt-10 text-xl font-bold">Your answers</h2>
+<ol class="mt-3 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
+  {% for a in attempts %}
+    <li class="p-4">
+      <p class="font-semibold whitespace-pre-line">{{ a.position }}. {{ a.question.text|with_code }}</p>
+      <p class="mt-2 text-sm font-semibold {% if a.is_correct %}text-success{% else %}text-danger{% endif %}">
+        {% if a.is_correct %}✓ Correct{% elif a.selected_option %}✗ Wrong{% else %}✗ Not answered{% endif %}
+      </p>
+      {% if a.selected_option %}<p class="mt-1 text-sm"><span class="text-muted-foreground">You chose:</span> {{ a.selected_option.text|with_code }}</p>{% endif %}
+      {% if not a.is_correct %}<p class="mt-1 text-sm"><span class="text-muted-foreground">Correct answer:</span> {{ a.correct_text|with_code }}</p>{% endif %}
+      {% if a.question.explanation %}<p class="mt-2 text-sm text-muted-foreground whitespace-pre-line">{{ a.question.explanation|with_code }}</p>{% endif %}
+      {% with q=a.question %}
+        {% if q.use_case or q.code_example or q.interview_question %}
+          <details class="mt-3 rounded-xl border border-border p-3">
+            <summary class="cursor-pointer text-sm font-semibold text-primary">More on this question</summary>
+            {% if q.use_case %}<h3 class="mt-3 font-display font-bold">Where you'll use this</h3><p class="mt-1 text-sm whitespace-pre-line">{{ q.use_case|with_code }}</p>{% endif %}
+            {% if q.code_example %}<h3 class="mt-3 font-display font-bold">Try it</h3><pre class="mt-1" tabindex="0"><code>{{ q.code_example }}</code></pre>{% endif %}
+            {% if q.interview_question %}
+              <h3 class="mt-3 font-display font-bold">Interview question</h3>
+              <p class="mt-1 text-sm font-semibold whitespace-pre-line">{{ q.interview_question|with_code }}</p>
+              {% if q.interview_answer %}<p class="mt-1 text-sm whitespace-pre-line"><span class="text-muted-foreground">Model answer:</span> {{ q.interview_answer|with_code }}</p>{% endif %}
+            {% endif %}
+          </details>
+        {% endif %}
+      {% endwith %}
+    </li>
+  {% endfor %}
+</ol>
+{% endblock %}

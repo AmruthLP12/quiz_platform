@@ -1,0 +1,288 @@
+{
+  "course": {
+    "slug": "python",
+    "title": "Python",
+    "level": "beginner",
+    "color": "violet",
+    "description": "A readable, general-purpose language for scripts, web apps and data work."
+  },
+  "topics": [
+    {
+      "slug": "basics",
+      "title": "Basics",
+      "description": "Numbers, strings, lists and the first things everyone gets wrong.",
+      "questions": [
+        {
+          "text": "What does print(type(5)) show?",
+          "difficulty": "easy",
+          "explanation": "5 is a whole number, so its type is int.",
+          "use_case": "Checking what kind of value you have is the first step when debugging. A number that arrives as text from a form or a file behaves very differently from a real number.",
+          "code_example": "print(type(5))      # <class 'int'>\nprint(type(5.0))    # <class 'float'>\nprint(type(\"5\"))    # <class 'str'>",
+          "interview_question": "What is the difference between `int` and `float`, and when does `5 + 2.0` give a float?",
+          "interview_answer": "An int is a whole number with no size limit. A float is a decimal number stored in binary, so it can be slightly inexact. When you mix them, Python converts the int to a float, so `5 + 2.0` is `7.0`.",
+          "options": [
+            {
+              "text": "<class 'int'>",
+              "correct": true
+            },
+            {
+              "text": "<class 'float'>"
+            },
+            {
+              "text": "<class 'str'>"
+            }
+          ]
+        },
+        {
+          "text": "What is the result of 7 // 2?",
+          "difficulty": "medium",
+          "explanation": "// is floor division: it drops the decimal part, so 7 // 2 is 3.",
+          "use_case": "Splitting things evenly. How many full pages of 10 items do 47 items make? `47 // 10` is 4.",
+          "code_example": "print(7 // 2)    # 3\nprint(7 % 2)     # 1  (the remainder)\nprint(-7 // 2)   # -4 (rounds down, not toward zero)",
+          "interview_question": "What does `-7 // 2` give, and why?",
+          "interview_answer": "-4. Floor division rounds down toward negative infinity, not toward zero, so -3.5 becomes -4. This keeps `a == (a // b) * b + a % b` true for every a and b.",
+          "options": [
+            {
+              "text": "3.5"
+            },
+            {
+              "text": "3",
+              "correct": true
+            },
+            {
+              "text": "4"
+            },
+            {
+              "text": "2"
+            }
+          ]
+        },
+        {
+          "text": "What is the result of 2 ** 3?",
+          "difficulty": "easy",
+          "explanation": "** is the power operator: 2 to the power 3 is 8.",
+          "use_case": "Growth and sizes. 2 ** 10 is how many values 10 bits can hold, and compound interest uses powers too.",
+          "code_example": "print(2 ** 3)     # 8\nprint(2 ** 10)    # 1024\nprint(9 ** 0.5)   # 3.0 (a square root)",
+          "interview_question": "What is the difference between `^` and `**` in Python?",
+          "interview_answer": "`**` is the power operator. `^` is bitwise XOR, so `2 ^ 3` is `1`, not `8`. People coming from maths or other languages often mix them up.",
+          "options": [
+            {
+              "text": "6"
+            },
+            {
+              "text": "5"
+            },
+            {
+              "text": "8",
+              "correct": true
+            },
+            {
+              "text": "9"
+            }
+          ]
+        },
+        {
+          "text": "Which one creates a list?",
+          "difficulty": "easy",
+          "explanation": "Square brackets make a list. Round brackets make a tuple and curly brackets make a dict or set.",
+          "use_case": "Lists hold an ordered group of things that can change: the items in a shopping cart, the rows read from a file, the scores in a quiz.",
+          "code_example": "numbers = [1, 2, 3]\nnumbers.append(4)\nprint(numbers)     # [1, 2, 3, 4]\npoint = (1, 2)     # a tuple: it cannot be changed",
+          "interview_question": "What is the difference between a list and a tuple?",
+          "interview_answer": "A list is mutable: you can add, remove and change items. A tuple is immutable, so it can be a dictionary key and it signals that the data should not change. Tuples are also slightly smaller and faster.",
+          "options": [
+            {
+              "text": "(1, 2, 3)"
+            },
+            {
+              "text": "[1, 2, 3]",
+              "correct": true
+            },
+            {
+              "text": "{1, 2, 3}"
+            }
+          ]
+        },
+        {
+          "text": "What does len(\"hello\") return?",
+          "difficulty": "easy",
+          "explanation": "len counts the characters. \"hello\" has 5.",
+          "use_case": "Validating input: checking that a password has at least 8 characters, or that a list is not empty before using its first item.",
+          "code_example": "print(len(\"hello\"))       # 5\nprint(len([1, 2, 3]))     # 3\nprint(len({\"a\": 1}))      # 1",
+          "interview_question": "What does `len` return for a dictionary, and how fast is it?",
+          "interview_answer": "The number of keys. It is O(1): Python stores the size, so it does not count the items each time.",
+          "options": [
+            {
+              "text": "4"
+            },
+            {
+              "text": "6"
+            },
+            {
+              "text": "5",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "text": "Which keyword defines a function?",
+          "difficulty": "easy",
+          "explanation": "def starts a function definition.",
+          "use_case": "Functions let you name a piece of logic once and reuse it: calculating a discount, cleaning a user's name, converting units.",
+          "code_example": "def greet(name):\n    return \"Hello, \" + name\n\nprint(greet(\"Asha\"))    # Hello, Asha",
+          "interview_question": "What happens if a function has no `return` statement?",
+          "interview_answer": "It returns `None`. Forgetting `return` is a common bug: the function runs, but the caller receives `None`.",
+          "options": [
+            {
+              "text": "func"
+            },
+            {
+              "text": "def",
+              "correct": true
+            },
+            {
+              "text": "function"
+            },
+            {
+              "text": "lambda"
+            }
+          ]
+        },
+        {
+          "text": "What does \"abc\".upper() return?",
+          "difficulty": "easy",
+          "explanation": "upper() returns a new string with every letter in capitals.",
+          "use_case": "Comparing text without caring about case, such as matching a typed answer, a search term or an email address.",
+          "code_example": "word = \"abc\"\nprint(word.upper())    # ABC\nprint(word)            # abc (the original is unchanged)",
+          "interview_question": "Are strings mutable in Python? How does `upper()` fit with that?",
+          "interview_answer": "No. Strings are immutable, so `upper()` returns a new string and leaves the original alone. You must assign the result, for example `word = word.upper()`.",
+          "options": [
+            {
+              "text": "\"ABC\"",
+              "correct": true
+            },
+            {
+              "text": "\"Abc\""
+            },
+            {
+              "text": "\"abc\""
+            }
+          ]
+        },
+        {
+          "text": "What is the first index of a Python list?",
+          "difficulty": "easy",
+          "explanation": "Python counts from 0, so the first item is at index 0.",
+          "use_case": "Reading the first row of a file or the first item of a result. Off-by-one mistakes come from forgetting that counting starts at 0.",
+          "code_example": "colors = [\"red\", \"green\", \"blue\"]\nprint(colors[0])      # red\nprint(colors[-1])     # blue (the last one)\nprint(colors[1:3])    # ['green', 'blue']",
+          "interview_question": "What does a negative index like `colors[-1]` mean, and what happens with `colors[10]`?",
+          "interview_answer": "A negative index counts from the end, so `-1` is the last item. An index past the end raises `IndexError`, while a slice such as `colors[1:10]` does not raise: it just stops at the end.",
+          "options": [
+            {
+              "text": "1"
+            },
+            {
+              "text": "0",
+              "correct": true
+            },
+            {
+              "text": "-1"
+            }
+          ]
+        },
+        {
+          "text": "What does bool(\"\") return?",
+          "difficulty": "medium",
+          "explanation": "An empty string is falsy, so bool(\"\") is False.",
+          "use_case": "Truthiness lets you write `if name:` to check that a value is not empty. Empty strings, empty lists, `0` and `None` are all falsy.",
+          "code_example": "name = \"\"\nif not name:\n    print(\"Please enter a name\")\n\nprint(bool(\"0\"))    # True: a non-empty string, even if it looks like zero",
+          "interview_question": "Name five falsy values in Python.",
+          "interview_answer": "`False`, `None`, `0` (and `0.0`), the empty string, and empty containers such as `[]`, `()`, `{}` and `set()`. Everything else is truthy by default.",
+          "options": [
+            {
+              "text": "True"
+            },
+            {
+              "text": "False",
+              "correct": true
+            },
+            {
+              "text": "None"
+            }
+          ]
+        },
+        {
+          "text": "Which symbol starts a comment?",
+          "difficulty": "easy",
+          "explanation": "Everything after # on a line is ignored by Python.",
+          "use_case": "Explaining *why* code does something (not what it does), and temporarily switching off a line while debugging.",
+          "code_example": "# This whole line is ignored\nprice = 100  # the price in rupees",
+          "interview_question": "Does Python have multi-line comments?",
+          "interview_answer": "Not as a separate syntax. People use several `#` lines, or a triple-quoted string. A triple-quoted string placed first in a function, class or module is a docstring, which tools and `help()` can read.",
+          "options": [
+            {
+              "text": "//"
+            },
+            {
+              "text": "#",
+              "correct": true
+            },
+            {
+              "text": "--"
+            },
+            {
+              "text": "/*"
+            }
+          ]
+        },
+        {
+          "text": "What does 0.1 + 0.2 == 0.3 evaluate to?",
+          "difficulty": "hard",
+          "explanation": "Floats are stored in binary, and 0.1 and 0.2 cannot be stored exactly. Their sum is 0.30000000000000004, which is not equal to 0.3.",
+          "use_case": "Money and measurements. Never compare floats with `==`. Use `math.isclose`, or the `decimal` module for money.",
+          "code_example": "import math\n\nprint(0.1 + 0.2)                       # 0.30000000000000004\nprint(0.1 + 0.2 == 0.3)                # False\nprint(math.isclose(0.1 + 0.2, 0.3))    # True",
+          "interview_question": "How would you handle money amounts in Python?",
+          "interview_answer": "Use `decimal.Decimal` (created from strings) or store whole minor units, such as paise, as integers. Floats are inexact, so rounding errors build up in totals.",
+          "options": [
+            {
+              "text": "True"
+            },
+            {
+              "text": "False",
+              "correct": true
+            },
+            {
+              "text": "An error"
+            },
+            {
+              "text": "0.3"
+            }
+          ]
+        },
+        {
+          "text": "What does [1, 2, 3][::-1] return?",
+          "difficulty": "medium",
+          "explanation": "A slice is [start:stop:step]. A step of -1 walks the list backwards, so the result is a reversed copy.",
+          "use_case": "Reversing a list or a string without changing the original, for example to check whether a word is a palindrome.",
+          "code_example": "word = \"level\"\nprint(word == word[::-1])    # True\n\nnums = [1, 2, 3]\nprint(nums[::-1])            # [3, 2, 1]\nprint(nums)                  # [1, 2, 3] (unchanged)",
+          "interview_question": "What is the difference between `list.reverse()`, `reversed(list)` and `[::-1]`?",
+          "interview_answer": "`list.reverse()` reverses in place and returns `None`. `[::-1]` returns a new reversed list. `reversed()` returns an iterator that yields the items backwards without building a new list.",
+          "options": [
+            {
+              "text": "[3, 2, 1]",
+              "correct": true
+            },
+            {
+              "text": "[1, 2, 3]"
+            },
+            {
+              "text": "[2, 1]"
+            },
+            {
+              "text": "An error"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

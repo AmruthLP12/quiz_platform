@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}My progress · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<h1 class="text-4xl font-extrabold">My progress</h1>
+
+{% if not quizzes and not answered %}
+  <p class="mt-3 text-muted-foreground">Finish a quiz and your scores, streak and charts will show up here.</p>
+{% endif %}
+
+{% with n=contents.next_up %}
+  {% if n %}
+    <section class="tone-{{ n.course.color }} mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-(--tone) bg-(--tone-soft) p-5">
+      <div class="min-w-0">
+        <p class="text-sm font-bold text-(--tone)">{{ n.reason }}</p>
+        <h2 class="mt-1 text-xl font-bold">{{ n.topic.title }}</h2>
+        <p class="text-sm text-muted-foreground">{{ n.course.title }}</p>
+      </div>
+      <form method="post" action="{% url 'quizzes:start' n.topic.id %}">
+        {% csrf_token %}
+        <c-button type="submit" variant="tone">{% if n.topic.stats %}Practise{% else %}Start quiz{% endif %}</c-button>
+      </form>
+    </section>
+  {% elif contents.all_done %}
+    <section class="mt-6 rounded-2xl border-2 border-success bg-surface p-5">
+      <h2 class="text-xl font-bold">Every topic is done.</h2>
+      <p class="mt-1 text-muted-foreground">Practise any of them again below to keep your streak going.</p>
+    </section>
+  {% endif %}
+{% endwith %}
+
+{% if quizzes or answered %}
+  <dl class="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border text-center sm:grid-cols-4">
+    <div class="bg-surface p-4"><dd class="font-display text-3xl font-extrabold">{{ quizzes }}</dd><dt class="text-sm text-muted-foreground">Quizzes finished</dt></div>
+    <div class="bg-surface p-4"><dd class="font-display text-3xl font-extrabold">{{ answered }}</dd><dt class="text-sm text-muted-foreground">Questions answered</dt></div>
+    <div class="bg-surface p-4"><dd class="font-display text-3xl font-extrabold">{{ accuracy }}%</dd><dt class="text-sm text-muted-foreground">Answered right</dt></div>
+    <div class="bg-surface p-4"><dd class="font-display text-3xl font-extrabold">{{ streak }}</dd><dt class="text-sm text-muted-foreground">{% if streak == 1 %}Day{% else %}Days{% endif %} in a row</dt></div>
+  </dl>
+
+  <section class="mt-6 rounded-2xl border border-border bg-surface p-5" aria-labelledby="h-days">
+    <h2 id="h-days" class="text-lg font-bold">Questions per day</h2>
+    <p class="text-sm text-muted-foreground">
+      {% if active_days %}You practised on {{ active_days }} of the last {{ days|length }} days. Most in one day: {{ best_day }}.{% else %}Nothing in the last {{ days|length }} days. One quiz today starts a new streak.{% endif %}
+    </p>
+    <div class="mt-4 flex h-32 items-end gap-0.5 border-b border-border">
+      {% for d in days %}
+        <div class="flex h-full min-w-0 flex-1 items-end justify-center" title="{{ d.date|date:'j M' }}: {{ d.n }} answered, {{ d.right }} right">
+          {% if d.n %}<div class="w-full max-w-6 rounded-t bg-primary" style="height: {{ d.height }}%"></div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="mt-1 flex justify-between text-xs text-muted-foreground"><span>{{ days.0.date|date:"j M" }}</span><span>Today</span></div>
+    <details class="mt-3">
+      <summary class="cursor-pointer text-sm font-semibold text-primary">View as table</summary>
+      <table class="mt-2 w-full text-left text-sm">
+        <thead><tr><th class="py-1 font-semibold">Day</th><th class="py-1 font-semibold">Answered</th><th class="py-1 font-semibold">Right</th></tr></thead>
+        <tbody>{% for d in days %}<tr class="border-t border-border"><td class="py-1">{{ d.date|date:"D j M" }}</td><td class="py-1 tabular-nums">{{ d.n }}</td><td class="py-1 tabular-nums">{{ d.right }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </details>
+  </section>
+
+  <section class="mt-6 rounded-2xl border border-border bg-surface p-5" aria-labelledby="h-trend">
+    <h2 id="h-trend" class="text-lg font-bold">Quiz scores</h2>
+    {% if trend|length > 1 %}
+      <p class="text-sm text-muted-foreground">Your last {{ trend|length }} quizzes, oldest to newest. Latest: {{ history.0.pct }}%. The dashed line is {{ weak_below }}%, where a topic starts to need practice.</p>
+      <div class="mt-4 grid grid-cols-[2.25rem_1fr] gap-x-2">
+        <div class="relative h-36 text-xs text-muted-foreground" aria-hidden="true">
+          <span class="absolute right-0 top-0 -translate-y-1/2">100%</span>
+          <span class="absolute right-0 top-1/2 -translate-y-1/2">50%</span>
+          <span class="absolute bottom-0 right-0 translate-y-1/2">0%</span>
+        </div>
+        <div class="relative h-36">
+          <div class="absolute inset-x-0 top-0 border-t border-border"></div>
+          <div class="absolute inset-x-0 top-1/2 border-t border-border"></div>
+          <div class="absolute inset-x-0 bottom-0 border-t border-border"></div>
+          <div class="absolute inset-x-0 border-t-[1.5px] border-dashed border-muted-foreground" style="top: {{ threshold_top }}%"></div>
+          <div class="absolute inset-x-2 inset-y-0">
+            <svg class="absolute inset-0 size-full text-primary" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <polyline points="{% for p in trend %}{{ p.x }},{{ p.y }} {% endfor %}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+            </svg>
+            {% for p in trend %}
+              <span class="absolute size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary ring-2 ring-surface" style="left: {{ p.x }}%; top: {{ p.y }}%" title="{{ p.title }}, {{ p.date|date:'j M' }}: {{ p.score }} ({{ p.pct }}%)"></span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      <details class="mt-3">
+        <summary class="cursor-pointer text-sm font-semibold text-primary">View as table</summary>
+        <table class="mt-2 w-full text-left text-sm">
+          <thead><tr><th class="py-1 font-semibold">Quiz</th><th class="py-1 font-semibold">Date</th><th class="py-1 font-semibold">Score</th></tr></thead>
+          <tbody>{% for p in trend %}<tr class="border-t border-border"><td class="py-1">{{ p.title }}</td><td class="py-1">{{ p.date|date:"j M" }}</td><td class="py-1 tabular-nums">{{ p.score }} ({{ p.pct }}%)</td></tr>{% endfor %}</tbody>
+        </table>
+      </details>
+    {% else %}
+      <p class="mt-1 text-sm text-muted-foreground">Finish two quizzes and your scores will be drawn as a line here, so you can see yourself improve.</p>
+    {% endif %}
+  </section>
+
+  {% if difficulty_bars %}
+    <section class="mt-6 rounded-2xl border border-border bg-surface p-5" aria-labelledby="h-diff">
+      <h2 id="h-diff" class="text-lg font-bold">Right answers by difficulty</h2>
+      <ul class="mt-4 grid gap-4">
+        {% for d in difficulty_bars %}
+          <li>
+            <div class="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
+              <span><span class="font-semibold">{{ d.label }}</span> <span class="text-muted-foreground">from {{ d.n }} answer{{ d.n|pluralize }}</span></span>
+              <span class="font-bold">{{ d.pct }}%</span>
+            </div>
+            <c-progress value="{{ d.pct }}" max="100" />
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+{% endif %}
+
+<h2 class="mt-10 text-xl font-bold">Your courses</h2>
+<p class="mt-1 text-sm text-muted-foreground">A topic is done when you have answered 3 of its questions and got at least {{ weak_below }}% right.</p>
+{% for g in contents.groups %}
+  <section class="tone-{{ g.course.color }} mt-4 overflow-hidden rounded-2xl border border-border bg-surface">
+    <header class="bg-(--tone-soft) p-4">
+      <div class="flex items-baseline justify-between gap-3">
+        <h3 class="font-display text-lg font-bold">{{ g.course.title }}</h3>
+        <span class="shrink-0 text-sm font-bold text-(--tone)">{{ g.done }} of {{ g.total }} done</span>
+      </div>
+      <div class="mt-3 h-2 overflow-hidden rounded-full bg-surface/70" role="progressbar" aria-valuenow="{{ g.done }}" aria-valuemin="0" aria-valuemax="{{ g.total }}">
+        <div class="h-full rounded-full bg-(--tone)" style="width: {% widthratio g.done g.total 100 %}%"></div>
+      </div>
+    </header>
+    <ul class="divide-y divide-border">
+      {% for t in g.topics %}
+        <li class="flex items-center gap-3 p-4 {% if t.is_next %}bg-highlight/30{% endif %}">
+          {% if t.status == "practised" %}
+            <span class="grid size-7 shrink-0 place-items-center rounded-full bg-success text-sm font-bold text-surface" aria-hidden="true">✓</span><span class="sr-only">Done.</span>
+          {% elif t.status == "weak" %}
+            <span class="grid size-7 shrink-0 place-items-center rounded-full bg-danger text-sm font-bold text-surface" aria-hidden="true">!</span><span class="sr-only">Needs practice.</span>
+          {% else %}
+            <span class="size-7 shrink-0 rounded-full border-2 border-border" aria-hidden="true"></span><span class="sr-only">Not started.</span>
+          {% endif %}
+          <div class="min-w-0 flex-1">
+            <p class="font-semibold">{{ t.title }}{% if t.is_next %} <span class="ml-1 rounded-full bg-highlight px-2 py-0.5 align-middle text-xs font-bold">Next up</span>{% endif %}</p>
+            <p class="text-sm text-muted-foreground">
+              {% if t.stats %}{{ t.stats.pct }}% right from {{ t.stats.answered }} answer{{ t.stats.answered|pluralize }}{% else %}{{ t.question_count }} question{{ t.question_count|pluralize }}{% endif %}
+            </p>
+          </div>
+          <form method="post" action="{% url 'quizzes:start' t.id %}" class="shrink-0">
+            {% csrf_token %}
+            <c-button type="submit" variant="outline">{% if t.stats %}Practise{% else %}Start{% endif %}</c-button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endfor %}
+
+{% if quizzes or answered %}
+  <h2 class="mt-10 text-xl font-bold">Topics, weakest first</h2>
+  {% if topics %}
+    <ul class="mt-3 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
+      {% for t in topics %}
+        <li class="p-4">
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="font-semibold">{{ t.title }}</p>
+              <p class="text-sm text-muted-foreground">
+                {{ t.pct }}% right from {{ t.answered }} answers
+                {% if t.weak %}<span class="font-semibold text-danger">Needs practice</span>{% endif %}
+              </p>
+            </div>
+            {% if t.available %}
+              <form method="post" action="{% url 'quizzes:start' t.id %}">
+                {% csrf_token %}
+                <c-button type="submit" variant="outline">Practise</c-button>
+              </form>
+            {% endif %}
+          </div>
+          <div class="mt-3"><c-progress value="{{ t.pct }}" max="100" tone="{% if t.weak %}danger{% else %}success{% endif %}" /></div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="mt-2 text-sm text-muted-foreground">A topic is listed here after you answer 3 questions in it.</p>
+  {% endif %}
+
+  <h2 class="mt-10 text-xl font-bold">Recent quizzes</h2>
+  <ul class="mt-3 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
+    {% for s in history %}
+      <li>
+        <a href="{% url 'quizzes:result' s.pk %}" class="flex items-center justify-between gap-3 p-4 hover:bg-muted">
+          <div>
+            <p class="font-semibold">{{ s.topic.title }}</p>
+            <p class="text-sm text-muted-foreground">{{ s.finished_at|date:"j M Y, g:i a" }}</p>
+          </div>
+          <p class="font-display text-xl font-bold">{{ s.score }}/{{ s.total }}</p>
+        </a>
+      </li>
+    {% empty %}
+      <li class="p-4 text-sm text-muted-foreground">No finished quizzes yet.</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+{% endblock %}

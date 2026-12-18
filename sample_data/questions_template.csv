@@ -1,0 +1,3 @@
+course,topic,text,explanation,option_1,option_2,option_3,option_4,option_5,option_6,correct
+Python,Strings,What does "hi" * 2 give?,The * operator repeats a string.,"""hihi""","""hi2""","""hi hi""",,,,A
+Python,Strings,Which method removes spaces at both ends?,strip() trims both ends.,trim(),strip(),cut(),,,,B

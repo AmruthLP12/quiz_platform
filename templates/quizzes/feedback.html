@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load quiz_extras %}
+{% block title %}{% if attempt.is_correct %}Correct{% else %}Not quite{% endif %} · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+{% include "quizzes/_header.html" with position=attempt.position %}
+<div class="mt-3"><c-steps :steps="steps" /></div>
+
+<p class="mt-6 font-display text-lg font-bold whitespace-pre-line">{{ attempt.question.text|with_code }}</p>
+<div class="mt-4 flex flex-wrap items-center gap-3">
+  <p role="status" class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-bold {% if attempt.is_correct %}bg-success-soft text-success{% else %}bg-danger-soft text-danger{% endif %}">
+    {% if attempt.is_correct %}✓ Correct{% else %}✗ Not quite{% endif %}
+  </p>
+  {% include "quizzes/_difficulty.html" with level=attempt.question.difficulty label=attempt.question.get_difficulty_display %}
+</div>
+
+<ul class="mt-4 grid gap-3">
+  {% for o in options %}
+    <li class="flex items-start gap-3 rounded-xl border-2 p-3 {% if o.correct %}border-success bg-success-soft{% elif o.chosen %}border-danger bg-danger-soft{% else %}border-border bg-surface{% endif %}">
+      <span class="grid size-8 shrink-0 place-items-center rounded-lg font-display text-sm font-bold {% if o.correct %}bg-success text-surface{% elif o.chosen %}bg-danger text-surface{% else %}bg-muted{% endif %}" aria-hidden="true">{% if o.correct %}✓{% elif o.chosen %}✗{% else %}{{ o.letter }}{% endif %}</span>
+      <span class="pt-1">
+        {{ o.text|with_code }}
+        {% if o.correct %}<span class="ml-1 text-sm font-semibold text-success">Correct answer</span>{% endif %}
+        {% if o.chosen %}<span class="ml-1 text-sm font-semibold {% if o.correct %}text-muted-foreground{% else %}text-danger{% endif %}">{% if o.correct %}(your answer){% else %}Your answer{% endif %}</span>{% endif %}
+      </span>
+    </li>
+  {% endfor %}
+</ul>
+
+{% if attempt.question.explanation %}
+  <div class="mt-5 border-l-4 border-primary bg-surface py-3 pl-4 pr-3">
+    <p class="font-display font-bold">Why</p>
+    <p class="mt-1 whitespace-pre-line">{{ attempt.question.explanation|with_code }}</p>
+  </div>
+{% endif %}
+
+{% with q=attempt.question %}
+  {% if q.use_case %}
+    <section class="mt-6">
+      <h2 class="font-display text-lg font-bold">Where you'll use this</h2>
+      <p class="mt-1 whitespace-pre-line">{{ q.use_case|with_code }}</p>
+    </section>
+  {% endif %}
+  {% if q.code_example %}
+    <section class="mt-6">
+      <h2 class="font-display text-lg font-bold">Try it</h2>
+      <pre class="mt-2" tabindex="0"><code>{{ q.code_example }}</code></pre>
+    </section>
+  {% endif %}
+  {% if q.interview_question %}
+    <section class="mt-6 rounded-2xl border border-border bg-surface p-4">
+      <h2 class="font-display text-lg font-bold">Interview question</h2>
+      <p class="mt-1 font-semibold whitespace-pre-line">{{ q.interview_question|with_code }}</p>
+      {% if q.interview_answer %}
+        <details class="mt-3">
+          <summary class="cursor-pointer font-semibold text-primary">Show a model answer</summary>
+          <p class="mt-2 whitespace-pre-line">{{ q.interview_answer|with_code }}</p>
+        </details>
+      {% endif %}
+    </section>
+  {% endif %}
+{% endwith %}
+
+{% if is_last %}
+  <c-link-button href="{% url 'quizzes:result' session.pk %}" class="mt-6 h-12 w-full text-base">See your result</c-link-button>
+{% else %}
+  <c-link-button href="{% url 'quizzes:question' session.pk %}" class="mt-6 h-12 w-full text-base">Next question</c-link-button>
+{% endif %}
+{% endblock %}

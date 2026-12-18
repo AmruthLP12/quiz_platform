@@ -1,0 +1,138 @@
+{
+  "course": {
+    "slug": "python-internals",
+    "title": "Python Internals",
+    "level": "advanced",
+    "color": "blue",
+    "description": "How Python really works: names, scope, defaults and generators. For people who already write Python."
+  },
+  "topics": [
+    {
+      "slug": "memory-and-functions",
+      "title": "Names, scope and functions",
+      "description": "Mutable defaults, closures and how Python looks up a name.",
+      "questions": [
+        {
+          "text": "A function `add(x, items=[])` appends `x` to `items` and returns it. After `add(1)`, what does `add(2)` return?",
+          "difficulty": "hard",
+          "explanation": "The default list is created once, when the function is defined, and reused on every call that does not pass its own list. So the second call appends to the same list.",
+          "use_case": "A real bug: a function that collects results suddenly remembers values from earlier calls. Use `None` as the default and create the list inside the function.",
+          "code_example": "def add(x, items=None):\n    if items is None:\n        items = []\n    items.append(x)\n    return items\n\nprint(add(1))    # [1]\nprint(add(2))    # [2]",
+          "interview_question": "Why are default arguments evaluated only once?",
+          "interview_answer": "Because `def` is an executable statement: Python evaluates the defaults when the function object is created and stores them on it. All calls that rely on a default share that one object.",
+          "options": [
+            {
+              "text": "[2]"
+            },
+            {
+              "text": "[1, 2]",
+              "correct": true
+            },
+            {
+              "text": "[1]"
+            },
+            {
+              "text": "An error"
+            }
+          ]
+        },
+        {
+          "text": "What does `a is b` check?",
+          "difficulty": "medium",
+          "explanation": "`is` compares identity, meaning the same object in memory. `==` compares values.",
+          "use_case": "Use `is` for singletons such as `None`, and `==` for values.",
+          "code_example": "a = [1, 2]\nb = [1, 2]\nprint(a == b)     # True: equal values\nprint(a is b)     # False: two different lists\n\nx = None\nprint(x is None)  # True: the right way to test for None",
+          "interview_question": "Why does `a = 256; b = 256; a is b` print True, but not for much larger numbers?",
+          "interview_answer": "CPython caches small integers (-5 to 256), so equal small ints are the same object. Larger ones are usually new objects. It is an implementation detail, so never rely on `is` for numbers.",
+          "options": [
+            {
+              "text": "That a and b have equal values"
+            },
+            {
+              "text": "That a and b are the same object",
+              "correct": true
+            },
+            {
+              "text": "That a and b have the same type"
+            },
+            {
+              "text": "That a and b have the same length"
+            }
+          ]
+        },
+        {
+          "text": "What does `nonlocal` do inside a nested function?",
+          "difficulty": "hard",
+          "explanation": "Without `nonlocal`, assigning to a name inside the inner function creates a new local variable. `nonlocal` tells Python to use the one from the enclosing function.",
+          "use_case": "Counters and running totals inside closures, such as a function factory that remembers how many times it was called.",
+          "code_example": "def counter():\n    n = 0\n    def increment():\n        nonlocal n\n        n += 1\n        return n\n    return increment\n\nc = counter()\nprint(c(), c())    # 1 2",
+          "interview_question": "What is the LEGB rule?",
+          "interview_answer": "It is the order Python searches for a name: Local, Enclosing function, Global, then Built-in. It stops at the first scope where the name is found.",
+          "options": [
+            {
+              "text": "Makes the variable global so every function can see it"
+            },
+            {
+              "text": "Lets the inner function reassign a variable of the enclosing function",
+              "correct": true
+            },
+            {
+              "text": "Creates a brand new variable that only lives in the inner function"
+            },
+            {
+              "text": "Deletes the variable from the enclosing function when it returns"
+            }
+          ]
+        },
+        {
+          "text": "What does `*args` collect in a function definition?",
+          "difficulty": "medium",
+          "explanation": "`*args` gathers any extra positional arguments into a tuple. `**kwargs` gathers extra keyword arguments into a dictionary.",
+          "use_case": "Wrapper functions and decorators that must pass any arguments through to another function.",
+          "code_example": "def log_call(*args, **kwargs):\n    print(args, kwargs)\n\nlog_call(1, 2, name=\"Asha\")    # (1, 2) {'name': 'Asha'}",
+          "interview_question": "How would you write a decorator that works for any function signature?",
+          "interview_answer": "Define the wrapper as `def wrapper(*args, **kwargs)`, call `func(*args, **kwargs)` inside it and return the result. Add `functools.wraps(func)` so the wrapped function keeps its name and docstring.",
+          "options": [
+            {
+              "text": "Extra keyword arguments, as a dict"
+            },
+            {
+              "text": "Extra positional arguments, as a tuple",
+              "correct": true
+            },
+            {
+              "text": "A list of strings"
+            },
+            {
+              "text": "Nothing, it is a comment"
+            }
+          ]
+        },
+        {
+          "text": "Which statement about generators is true?",
+          "difficulty": "hard",
+          "explanation": "A generator function uses `yield`. It pauses after each value and resumes when the next one is requested, so it never holds the whole sequence in memory. Once it is used up, it cannot be reused.",
+          "use_case": "Reading a huge file line by line, or streaming database rows, without loading everything into memory.",
+          "code_example": "def evens(limit):\n    for n in range(limit):\n        if n % 2 == 0:\n            yield n\n\ngen = evens(6)\nprint(list(gen))    # [0, 2, 4]\nprint(list(gen))    # [] because it is already used up",
+          "interview_question": "What is the difference between a list comprehension and a generator expression?",
+          "interview_answer": "`[x for x in data]` builds the whole list in memory. `(x for x in data)` creates a generator that produces items lazily. Use the generator form when you loop only once or the data is large.",
+          "options": [
+            {
+              "text": "They keep every value they will produce in memory from the start"
+            },
+            {
+              "text": "They produce values one at a time, only when asked",
+              "correct": true
+            },
+            {
+              "text": "They can be looped over again and again, like a list can"
+            },
+            {
+              "text": "They are always faster than building the same list first"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

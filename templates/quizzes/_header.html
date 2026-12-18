@@ -1,0 +1,8 @@
+{# Course chip and topic. Needs `session`; shows "Question x of y" when `position` is given. #}
+<div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+  <p class="flex flex-wrap items-center gap-2">
+    <span class="tone-{{ session.topic.course.color }} rounded-full bg-(--tone-soft) px-2.5 py-0.5 text-sm font-bold text-(--tone)">{{ session.topic.course.title }}</span>
+    <span class="font-semibold">{{ session.topic.title }}</span>
+  </p>
+  {% if position %}<p class="text-sm text-muted-foreground">Question {{ position }} of {{ total }}</p>{% endif %}
+</div>

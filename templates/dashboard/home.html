@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-4xl font-extrabold leading-[1.05] sm:text-5xl">Pick a topic.<br>Answer ten questions.<br>See why you were right or wrong.</h1>
+{% if not user.is_authenticated %}
+  <p class="mt-4 max-w-prose text-muted-foreground">Sign in to start. Your scores and weak topics are saved on your progress page.</p>
+  <c-link-button href="{% url 'account_login' %}?next=/" class="mt-5">Sign in to start</c-link-button>
+{% endif %}
+
+{% if total_count %}
+<form method="get" action="{% url 'home' %}#results" role="search" onchange="this.submit()" class="mt-8 grid gap-4">
+  <div class="flex gap-2">
+    <label for="q" class="sr-only">Search topics</label>
+    <input id="q" type="search" name="q" value="{{ q }}" placeholder="Search topics, for example lists" class="h-11 min-w-0 flex-1 rounded-xl border-2 border-border bg-surface px-3 focus:border-primary focus:outline-none">
+    <c-button type="submit">Search</c-button>
+  </div>
+
+  <fieldset>
+    <legend class="mb-2 text-sm font-semibold">Course</legend>
+    <div class="flex flex-wrap gap-2">
+      <c-chip name="course" value="" checked="{% if not course %}1{% endif %}">All courses</c-chip>
+      {% for c in courses %}
+        <label class="tone-{{ c.color }} flex cursor-pointer items-center gap-2 rounded-full border-2 border-border bg-surface px-3.5 py-1.5 text-sm font-semibold has-checked:border-(--tone) has-checked:bg-(--tone-soft) has-checked:text-(--tone) has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
+          <input type="radio" name="course" value="{{ c.slug }}" class="sr-only" {% if course == c.slug %}checked{% endif %}>
+          <span class="size-2.5 rounded-full bg-(--tone)" aria-hidden="true"></span>{{ c.title }}
+        </label>
+      {% endfor %}
+    </div>
+  </fieldset>
+
+  <details class="rounded-2xl border border-border bg-surface p-4" {% if level or difficulty or status %}open{% endif %}>
+    <summary class="cursor-pointer font-semibold">More filters</summary>
+    <div class="mt-4 grid gap-4">
+      <fieldset>
+        <legend class="mb-2 text-sm font-semibold">Course level</legend>
+        <div class="flex flex-wrap gap-2">
+          <c-chip name="level" value="" checked="{% if not level %}1{% endif %}">Any</c-chip>
+          {% for key, label in levels %}<c-chip name="level" value="{{ key }}" checked="{% if level == key %}1{% endif %}">{{ label }}</c-chip>{% endfor %}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="mb-2 text-sm font-semibold">Question difficulty</legend>
+        <div class="flex flex-wrap gap-2">
+          <c-chip name="difficulty" value="" checked="{% if not difficulty %}1{% endif %}">Any</c-chip>
+          {% for key, label in difficulties %}<c-chip name="difficulty" value="{{ key }}" checked="{% if difficulty == key %}1{% endif %}">{{ label }}</c-chip>{% endfor %}
+        </div>
+      </fieldset>
+      {% if user.is_authenticated %}
+        <fieldset>
+          <legend class="mb-2 text-sm font-semibold">Your progress</legend>
+          <div class="flex flex-wrap gap-2">
+            <c-chip name="status" value="" checked="{% if not status %}1{% endif %}">Any</c-chip>
+            {% for key, label in statuses.items %}<c-chip name="status" value="{{ key }}" checked="{% if status == key %}1{% endif %}">{{ label }}</c-chip>{% endfor %}
+          </div>
+        </fieldset>
+      {% endif %}
+    </div>
+  </details>
+
+  {% if filtered %}
+    <p class="text-sm text-muted-foreground" role="status">
+      Showing {{ shown_count }} of {{ total_count }} topic{{ total_count|pluralize }}.
+      <a href="{% url 'home' %}" class="font-semibold text-primary underline underline-offset-2">Clear search and filters</a>
+    </p>
+  {% endif %}
+</form>
+{% endif %}
+
+<div id="results" class="mt-8 grid scroll-mt-4 gap-6">
+  {% for g in groups %}
+    <section class="tone-{{ g.course.color }} overflow-hidden rounded-2xl border border-border bg-surface">
+      <header class="flex items-start gap-4 bg-(--tone-soft) p-5">
+        <span class="grid size-12 shrink-0 place-items-center rounded-xl bg-(--tone) font-display text-2xl font-extrabold text-white" aria-hidden="true">{{ g.course.title|first|upper }}</span>
+        <div class="min-w-0">
+          <h2 class="text-xl font-bold">{{ g.course.title }}
+            <span class="ml-1 rounded-full bg-surface/70 px-2 py-0.5 align-middle text-xs font-bold text-(--tone)">{{ g.course.get_level_display }}</span>
+          </h2>
+          {% if g.course.description %}<p class="mt-1 max-w-prose text-sm">{{ g.course.description }}</p>{% endif %}
+          <p class="mt-2 text-sm font-bold text-(--tone)">{{ g.topic_total }} topic{{ g.topic_total|pluralize }}, {{ g.question_total }} question{{ g.question_total|pluralize }}</p>
+        </div>
+      </header>
+      <ul class="divide-y divide-border">
+        {% for topic in g.topics %}
+          <li class="flex items-center justify-between gap-3 p-4">
+            <div class="min-w-0">
+              <p class="font-semibold">{{ topic.title }}</p>
+              {% if topic.description %}<p class="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{{ topic.description }}</p>{% endif %}
+              <p class="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                {{ topic.match_count }} {% if difficulty %}{{ difficulty }} {% endif %}question{{ topic.match_count|pluralize }}
+                {% if topic.status == "new" %}<span class="rounded-full bg-muted px-2 py-0.5 text-xs font-bold text-muted-foreground">New</span>
+                {% elif topic.status == "weak" %}<span class="rounded-full bg-danger-soft px-2 py-0.5 text-xs font-bold text-danger">Needs practice, {{ topic.stats.pct }}% right</span>
+                {% elif topic.status == "practised" %}<span class="rounded-full bg-success-soft px-2 py-0.5 text-xs font-bold text-success">{{ topic.stats.pct }}% right</span>{% endif %}
+              </p>
+            </div>
+            {% if user.is_authenticated %}
+              <form method="post" action="{% url 'quizzes:start' topic.pk %}" class="shrink-0">
+                {% csrf_token %}
+                <input type="hidden" name="difficulty" value="{{ difficulty }}">
+                <c-button type="submit" variant="tone">{% if topic.status == "new" or not topic.status %}Start quiz{% else %}Practise{% endif %}</c-button>
+              </form>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% empty %}
+    <div class="rounded-2xl border border-border bg-surface p-6">
+      {% if filtered %}
+        <p class="font-display text-lg font-bold">No topics match.</p>
+        <p class="mt-1 text-muted-foreground">Try a shorter search or another filter.</p>
+        <c-link-button href="{% url 'home' %}" variant="outline" class="mt-4">Clear search and filters</c-link-button>
+      {% else %}
+        <p class="font-display text-lg font-bold">No quizzes are published yet.</p>
+        <p class="mt-1 text-muted-foreground">Add a course in the admin and publish it.</p>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,210 @@
+{
+  "course": {
+    "slug": "javascript",
+    "title": "JavaScript",
+    "level": "beginner",
+    "color": "orange",
+    "description": "The language of the browser: make pages react to clicks and data."
+  },
+  "topics": [
+    {
+      "slug": "variables-and-types",
+      "title": "Variables, types and arrays",
+      "description": "let and const, the type surprises, and the array methods you will use daily.",
+      "questions": [
+        {
+          "text": "Which keyword declares a variable that cannot be reassigned?",
+          "difficulty": "easy",
+          "explanation": "`const` creates a binding that cannot be reassigned. `let` can be reassigned, and `var` is the older style that you should avoid.",
+          "use_case": "Use `const` by default for values that should not change, such as configuration or an element you look up once. It tells readers the name always points to the same thing.",
+          "code_example": "const rate = 0.18;\nrate = 0.2;            // TypeError: Assignment to constant variable\n\nlet count = 0;\ncount = count + 1;     // fine",
+          "interview_question": "Does `const` make an object immutable?",
+          "interview_answer": "No. `const` stops the variable from being reassigned, but you can still change the object's contents: `const user = {}; user.name = \"Asha\"` works. Use `Object.freeze` for a shallow lock.",
+          "options": [
+            {
+              "text": "let"
+            },
+            {
+              "text": "var"
+            },
+            {
+              "text": "const",
+              "correct": true
+            },
+            {
+              "text": "static"
+            }
+          ]
+        },
+        {
+          "text": "What does `typeof null` return?",
+          "difficulty": "medium",
+          "explanation": "It is a well-known bug from the first version of JavaScript that was never fixed, because fixing it would break old code. `null` is not really an object.",
+          "use_case": "When validating API data, `typeof x === \"object\"` is also true for `null`, so you must check `x !== null` as well.",
+          "code_example": "console.log(typeof null);         // \"object\"\nconsole.log(typeof undefined);    // \"undefined\"\n\nconst x = null;\nif (x !== null && typeof x === \"object\") {\n  // a real object\n}",
+          "interview_question": "What is the difference between `null` and `undefined`?",
+          "interview_answer": "`undefined` means a variable was declared but never given a value, or a property is missing. `null` is a value you assign on purpose to say there is nothing here.",
+          "options": [
+            {
+              "text": "\"null\""
+            },
+            {
+              "text": "\"object\"",
+              "correct": true
+            },
+            {
+              "text": "\"undefined\""
+            },
+            {
+              "text": "\"number\""
+            }
+          ]
+        },
+        {
+          "text": "What does `\"5\" + 3` produce?",
+          "difficulty": "medium",
+          "explanation": "When one side of `+` is a string, JavaScript joins them as text and converts the 3 to \"3\".",
+          "use_case": "Values read from forms and URLs are strings. Adding them without converting joins text instead of adding numbers.",
+          "code_example": "console.log(\"5\" + 3);            // \"53\"\nconsole.log(Number(\"5\") + 3);    // 8\nconsole.log(\"5\" - 3);            // 2 (minus converts to numbers)",
+          "interview_question": "Why does `\"5\" - 3` give 2 but `\"5\" + 3` give \"53\"?",
+          "interview_answer": "The `+` operator is overloaded: it joins strings if either side is a string. The `-` operator only works on numbers, so JavaScript converts both sides to numbers first.",
+          "options": [
+            {
+              "text": "\"53\", because 3 is converted to a string and joined",
+              "correct": true
+            },
+            {
+              "text": "8, because the string is converted to a number first"
+            },
+            {
+              "text": "\"8\", because the result of adding is shown as a string"
+            },
+            {
+              "text": "NaN, because a string and a number cannot be added"
+            }
+          ]
+        },
+        {
+          "text": "What is the result of `3 === \"3\"`?",
+          "difficulty": "easy",
+          "explanation": "`===` compares value and type without converting. A number and a string are different types, so the result is `false`. `==` would convert and give `true`.",
+          "use_case": "Prefer `===` in conditions so that silent conversions never decide which branch runs.",
+          "code_example": "console.log(3 === \"3\");           // false\nconsole.log(3 == \"3\");            // true\nconsole.log(null == undefined);   // true\nconsole.log(null === undefined);  // false",
+          "interview_question": "When is `==` acceptable?",
+          "interview_answer": "Rarely. One accepted use is `x == null`, which is true for both `null` and `undefined`. Otherwise use `===` so conversions are never a surprise.",
+          "options": [
+            {
+              "text": "true"
+            },
+            {
+              "text": "false",
+              "correct": true
+            },
+            {
+              "text": "\"3\""
+            },
+            {
+              "text": "It throws an error"
+            }
+          ]
+        },
+        {
+          "text": "Which array method returns a new array with only the items that pass a test?",
+          "difficulty": "easy",
+          "explanation": "`filter` keeps the items for which the callback returns true. `map` transforms every item, `reduce` combines them into one value, and `forEach` just loops.",
+          "use_case": "Showing only the completed tasks, only the products in stock, or only the topics that match a search.",
+          "code_example": "const scores = [40, 75, 90];\nconst passed = scores.filter(s => s >= 50);\nconsole.log(passed);    // [75, 90]\nconsole.log(scores);    // [40, 75, 90] (unchanged)",
+          "interview_question": "What is the difference between `map` and `forEach`?",
+          "interview_answer": "`map` returns a new array of the callback's results. `forEach` returns `undefined` and is only for side effects. Use `map` when you want the transformed values.",
+          "options": [
+            {
+              "text": "map"
+            },
+            {
+              "text": "reduce"
+            },
+            {
+              "text": "forEach"
+            },
+            {
+              "text": "filter",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "text": "What does `[1, 2, 3].map(n => n * 2)` return?",
+          "difficulty": "easy",
+          "explanation": "`map` calls the function on each item and builds a new array from the results.",
+          "use_case": "Turning data into what the screen needs: a list of users into a list of names, or prices into formatted strings.",
+          "code_example": "const prices = [100, 250];\nconst withTax = prices.map(p => p * 1.18);\nconsole.log(withTax);    // [118, 295]",
+          "interview_question": "What does `['1', '2', '3'].map(parseInt)` return, and why?",
+          "interview_answer": "`[1, NaN, NaN]`. `map` passes `(item, index)` to the callback, so `parseInt` receives the index as its radix. Wrap it: `.map(s => parseInt(s, 10))`.",
+          "options": [
+            {
+              "text": "[1, 2, 3]"
+            },
+            {
+              "text": "12"
+            },
+            {
+              "text": "[2, 4, 6]",
+              "correct": true
+            },
+            {
+              "text": "undefined"
+            }
+          ]
+        },
+        {
+          "text": "What does `[10, 9, 1].sort()` return?",
+          "difficulty": "hard",
+          "explanation": "Without a compare function, `sort` converts the items to strings and sorts them alphabetically, so \"10\" comes before \"9\".",
+          "use_case": "Sorting numbers in a table or leaderboard. Always pass a compare function for numbers.",
+          "code_example": "console.log([10, 9, 1].sort());                  // [1, 10, 9]\nconsole.log([10, 9, 1].sort((a, b) => a - b));   // [1, 9, 10]",
+          "interview_question": "Does `sort` change the original array?",
+          "interview_answer": "Yes. It sorts in place and returns the same array. Copy first with `[...arr].sort(...)`, or use `toSorted()` in modern runtimes, if you need the original.",
+          "options": [
+            {
+              "text": "[1, 9, 10]"
+            },
+            {
+              "text": "[10, 9, 1]"
+            },
+            {
+              "text": "[1, 10, 9]",
+              "correct": true
+            },
+            {
+              "text": "It throws an error"
+            }
+          ]
+        },
+        {
+          "text": "What does this log? `for (var i = 0; i < 3; i++) setTimeout(() => console.log(i))`",
+          "difficulty": "hard",
+          "explanation": "`var` is function-scoped, so all three callbacks share one `i`, which is 3 by the time the timers run. With `let`, each loop turn gets its own `i`, and it would log 0 1 2.",
+          "use_case": "Event handlers and timers created in a loop. This bug shows up when adding click handlers to a list of buttons.",
+          "code_example": "for (var i = 0; i < 3; i++) setTimeout(() => console.log(i));   // 3 3 3\nfor (let j = 0; j < 3; j++) setTimeout(() => console.log(j));   // 0 1 2",
+          "interview_question": "What is a closure?",
+          "interview_answer": "A function that remembers the variables from the place where it was created, even after that place has finished running. The timer callbacks above are closures over `i` or `j`.",
+          "options": [
+            {
+              "text": "0 1 2"
+            },
+            {
+              "text": "3 3 3",
+              "correct": true
+            },
+            {
+              "text": "0 0 0"
+            },
+            {
+              "text": "2 2 2"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

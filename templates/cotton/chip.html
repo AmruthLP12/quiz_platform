@@ -1,0 +1,5 @@
+<c-vars name value checked="" />
+{# A radio button that looks like a pill. Used inside a GET form. #}
+<label class="cursor-pointer rounded-full border-2 border-border bg-surface px-3.5 py-1.5 text-sm font-semibold has-checked:border-foreground has-checked:bg-foreground has-checked:text-surface has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
+  <input type="radio" name="{{ name }}" value="{{ value }}" class="sr-only" {% if checked %}checked{% endif %}>{{ slot }}
+</label>

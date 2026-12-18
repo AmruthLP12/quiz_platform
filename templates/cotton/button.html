@@ -1,0 +1,11 @@
+<c-vars variant="default" type="button" class="" />
+{# Full class names only, so Tailwind can find them. #}
+<button type="{{ type }}" {{ attrs }}
+  class="inline-flex h-11 items-center justify-center rounded-xl px-5 text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50
+  {% if variant == 'outline' %}border-2 border-border bg-surface hover:bg-muted
+  {% elif variant == 'destructive' %}bg-destructive text-destructive-foreground hover:opacity-90
+  {% elif variant == 'tone' %}bg-(--tone) text-white hover:opacity-90
+  {% elif variant == 'ghost' %}hover:bg-muted
+  {% else %}bg-primary text-primary-foreground hover:opacity-90{% endif %} {{ class }}">
+  {{ slot }}
+</button>

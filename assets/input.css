@@ -1,0 +1,82 @@
+@import "tailwindcss";
+@source "../templates/**/*.html";
+@source "../apps/**/*.html";
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/static/fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("/static/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+/* Design tokens. Change a value here and the whole site follows. */
+@theme {
+  --color-background: #f2f4fa;   /* paper */
+  --color-surface: #ffffff;
+  --color-foreground: #0f1b3d;   /* ink */
+  --color-muted: #e8ecf6;
+  --color-muted-foreground: #5a6585;
+  --color-border: #d6dcec;
+  --color-primary: #2743f0;      /* pen blue: actions */
+  --color-primary-foreground: #ffffff;
+  --color-highlight: #ffe45c;    /* highlighter: selection and marking only */
+  --color-success: #0b7a55;
+  --color-success-soft: #ddf5ea;
+  --color-danger: #c2255c;
+  --color-danger-soft: #fce3ec;
+  --color-destructive: #c2255c;
+  --color-destructive-foreground: #ffffff;
+
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+@layer base {
+  body { @apply bg-background font-sans text-foreground antialiased; }
+  h1, h2, h3 { @apply font-display tracking-tight; }
+  :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  code { @apply rounded bg-muted px-1.5 py-0.5 font-mono text-[0.9em]; }
+  pre { @apply overflow-x-auto rounded-xl bg-foreground p-4 font-mono text-sm leading-relaxed text-surface; }
+  pre code { @apply bg-transparent p-0 text-[1em]; }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+}
+
+@layer components {
+  /* Course colours. A card or chip gets one class, tone-blue etc., and uses --tone / --tone-soft. */
+  .tone-blue   { --tone: #2743f0; --tone-soft: #e6ebff; }
+  .tone-violet { --tone: #6535c9; --tone-soft: #efe8fd; }
+  .tone-teal   { --tone: #0a6f7a; --tone-soft: #dcf3f5; }
+  .tone-green  { --tone: #1b7a45; --tone-soft: #dff3e6; }
+  .tone-orange { --tone: #a93e08; --tone-soft: #ffe9da; }
+  .tone-slate  { --tone: #44506e; --tone-soft: #e8ecf3; }
+
+  /* The highlighter swipe behind text. */
+  .marker {
+    background-image: linear-gradient(transparent 58%, var(--color-highlight) 58%, var(--color-highlight) 90%, transparent 90%);
+  }
+
+  /* Sign-in, sign-up and the other pages that come from django-allauth. */
+  .auth h1 { @apply text-3xl font-bold; }
+  .auth p { @apply mt-2 text-muted-foreground; }
+  .auth form p { @apply mt-4 text-foreground; }
+  .auth label { @apply mb-1 block text-sm font-semibold; }
+  .auth input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]) {
+    @apply block h-11 w-full rounded-xl border-2 border-border bg-surface px-3 text-base focus:border-primary focus:outline-none;
+  }
+  .auth button[type="submit"] {
+    @apply mt-6 inline-flex h-12 w-full items-center justify-center rounded-xl bg-primary font-semibold text-primary-foreground hover:opacity-90;
+  }
+  .auth a { @apply font-medium text-primary underline underline-offset-2; }
+  .auth .errorlist { @apply mt-1 list-none p-0 text-sm font-medium text-danger; }
+  .auth .helptext { @apply mt-1 block text-sm text-muted-foreground; }
+  .auth ul:not(.errorlist) { @apply mt-1 list-disc pl-5 text-sm text-muted-foreground; }
+}

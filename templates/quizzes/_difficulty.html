@@ -1,0 +1,9 @@
+{# Needs `level` (easy, medium or hard) and `label`. Dots show the level, so it does not rely on colour. #}
+<span class="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
+  <span class="flex gap-0.5" aria-hidden="true">
+    <span class="size-2 rounded-full bg-foreground"></span>
+    <span class="size-2 rounded-full {% if level == 'easy' %}bg-border{% else %}bg-foreground{% endif %}"></span>
+    <span class="size-2 rounded-full {% if level == 'hard' %}bg-foreground{% else %}bg-border{% endif %}"></span>
+  </span>
+  {{ label }}
+</span>

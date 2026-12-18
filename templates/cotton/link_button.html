@@ -1,0 +1,6 @@
+<c-vars href variant="default" class="" />
+<a href="{{ href }}" {{ attrs }}
+  class="inline-flex h-11 items-center justify-center rounded-xl px-5 text-sm font-semibold transition-colors
+  {% if variant == 'outline' %}border-2 border-border bg-surface hover:bg-muted
+  {% elif variant == 'ghost' %}hover:bg-muted
+  {% else %}bg-primary text-primary-foreground hover:opacity-90{% endif %} {{ class }}">{{ slot }}</a>

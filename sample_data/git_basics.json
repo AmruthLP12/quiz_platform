@@ -1,0 +1,210 @@
+{
+  "course": {
+    "slug": "git",
+    "title": "Git",
+    "level": "beginner",
+    "color": "slate",
+    "description": "Track changes and work with other people without overwriting their work."
+  },
+  "topics": [
+    {
+      "slug": "commits-and-branches",
+      "title": "Commits and branches",
+      "description": "Save snapshots, try ideas on a branch, and undo mistakes safely.",
+      "questions": [
+        {
+          "text": "Which command saves your staged changes as a snapshot?",
+          "difficulty": "easy",
+          "explanation": "`git commit` records the staged changes as a new commit in your local history. `git add` only stages them, and `git push` sends commits to a remote.",
+          "use_case": "Making a checkpoint after finishing a small piece of work, so you can return to it or undo later.",
+          "code_example": "git add notes.txt\ngit commit -m \"Add notes for chapter 1\"",
+          "interview_question": "What makes a good commit message?",
+          "interview_answer": "A short summary line in the imperative mood (\"Fix login redirect\"), and if needed a blank line and a longer explanation of why the change was made. Each commit should do one thing.",
+          "options": [
+            {
+              "text": "git save"
+            },
+            {
+              "text": "git commit",
+              "correct": true
+            },
+            {
+              "text": "git push"
+            },
+            {
+              "text": "git add"
+            }
+          ]
+        },
+        {
+          "text": "What does `git add .` do?",
+          "difficulty": "easy",
+          "explanation": "`git add` moves changes into the staging area, which is the list of what the next commit will contain.",
+          "use_case": "Choosing exactly what goes into a commit: stage related files together and leave unrelated edits out.",
+          "code_example": "git status          # see what changed\ngit add app.py      # stage one file\ngit add .           # stage everything in this folder\ngit status",
+          "interview_question": "Why does Git have a staging area?",
+          "interview_answer": "It lets you build a commit deliberately. You can stage only the related changes, even parts of a file with `git add -p`, so history stays clean and each commit is easy to review.",
+          "options": [
+            {
+              "text": "Commits all the changes in the current folder at once"
+            },
+            {
+              "text": "Stages all changes in the current folder for the next commit",
+              "correct": true
+            },
+            {
+              "text": "Uploads all the changes in the current folder to the remote"
+            },
+            {
+              "text": "Creates a new branch that holds the current folder's changes"
+            }
+          ]
+        },
+        {
+          "text": "Which command creates a new branch and switches to it?",
+          "difficulty": "medium",
+          "explanation": "`git switch -c name` creates the branch and moves to it. The older form is `git checkout -b name`.",
+          "use_case": "Starting work on a feature or a bug fix without touching the main branch until it is ready.",
+          "code_example": "git switch -c add-login-page\n# ...edit and commit...\ngit switch main",
+          "interview_question": "What is a branch in Git, really?",
+          "interview_answer": "A branch is just a movable pointer to a commit. Creating one is cheap because Git does not copy any files; it only creates a new label.",
+          "options": [
+            {
+              "text": "git branch -d feature"
+            },
+            {
+              "text": "git merge feature"
+            },
+            {
+              "text": "git switch -c feature",
+              "correct": true
+            },
+            {
+              "text": "git commit -b feature"
+            }
+          ]
+        },
+        {
+          "text": "What is the difference between `git fetch` and `git pull`?",
+          "difficulty": "medium",
+          "explanation": "`git fetch` updates your copy of the remote's history but leaves your working files alone. `git pull` is a fetch followed by a merge (or rebase) into your current branch.",
+          "use_case": "Fetch first when you want to see what teammates changed before deciding how to combine it with your work.",
+          "code_example": "git fetch origin\ngit log HEAD..origin/main --oneline    # what is new\ngit pull                               # fetch + merge",
+          "interview_question": "When would you use `git pull --rebase`?",
+          "interview_answer": "To avoid an extra merge commit when your local branch has commits that the remote does not. It replays your commits on top of the updated remote branch and gives a linear history.",
+          "options": [
+            {
+              "text": "They do exactly the same thing; pull is only a shorter name"
+            },
+            {
+              "text": "fetch downloads new commits without changing your files; pull also merges them",
+              "correct": true
+            },
+            {
+              "text": "fetch uploads your commits, while pull downloads the remote's commits"
+            },
+            {
+              "text": "pull only works on the main branch, while fetch works on any branch"
+            }
+          ]
+        },
+        {
+          "text": "You made a typo in your last commit message and have not pushed. How do you fix it?",
+          "difficulty": "medium",
+          "explanation": "`git commit --amend` rewrites the latest commit, so you can change its message or add a forgotten file. Do it only before pushing, because it changes the commit's identity.",
+          "use_case": "Fixing small mistakes in your last commit before sharing it.",
+          "code_example": "git commit --amend -m \"Fix typo in README\"",
+          "interview_question": "Why shouldn't you amend a commit that is already pushed?",
+          "interview_answer": "Amending creates a new commit with a different hash. Teammates who already have the old one would have diverging histories, so you would need a force push and they would have to repair their copies.",
+          "options": [
+            {
+              "text": "git revert HEAD"
+            },
+            {
+              "text": "git commit --amend",
+              "correct": true
+            },
+            {
+              "text": "git reset --hard"
+            },
+            {
+              "text": "git rebase main"
+            }
+          ]
+        },
+        {
+          "text": "What does `git revert abc123` do?",
+          "difficulty": "hard",
+          "explanation": "`revert` adds a new commit that does the opposite of the old one, so history stays intact. That makes it safe for commits that are already shared.",
+          "use_case": "Undoing a bad change that is already on main without rewriting history that other people have.",
+          "code_example": "git log --oneline      # find the bad commit\ngit revert abc123      # makes a new \"Revert ...\" commit",
+          "interview_question": "What is the difference between `git revert` and `git reset`?",
+          "interview_answer": "`revert` adds a new commit that undoes a change, so history is preserved and safe to share. `reset` moves the branch pointer backwards, which rewrites history and is only safe for commits you have not pushed.",
+          "options": [
+            {
+              "text": "Deletes commit abc123 from history"
+            },
+            {
+              "text": "Creates a new commit that undoes abc123",
+              "correct": true
+            },
+            {
+              "text": "Moves the branch back to abc123"
+            },
+            {
+              "text": "Creates a branch at abc123"
+            }
+          ]
+        },
+        {
+          "text": "What causes a merge conflict?",
+          "difficulty": "medium",
+          "explanation": "Git can merge changes automatically when they touch different places. When both sides edited the same lines, it cannot choose, so it marks the conflict and asks you to decide.",
+          "use_case": "Two people editing the same function on different branches. You resolve the conflict once, then commit the result.",
+          "code_example": "<<<<<<< HEAD\ntotal = price * 2\n=======\ntotal = price * 3\n>>>>>>> feature",
+          "interview_question": "How do you resolve a merge conflict?",
+          "interview_answer": "Open the conflicted files, choose or combine the correct lines and remove the markers, run the tests, `git add` the files, and finish with `git commit` (or `git merge --continue`). A merge tool or editor can help.",
+          "options": [
+            {
+              "text": "A branch that has more commits than the branch it merges into"
+            },
+            {
+              "text": "Two branches changing the same lines in different ways",
+              "correct": true
+            },
+            {
+              "text": "Pushing to the main branch without opening a pull request first"
+            },
+            {
+              "text": "Forgetting to run git add before the merge starts"
+            }
+          ]
+        },
+        {
+          "text": "Which file lists the files that Git should never track?",
+          "difficulty": "easy",
+          "explanation": "`.gitignore` holds patterns of files and folders that Git ignores, such as virtual environments, build output and files with secrets.",
+          "use_case": "Keeping `.env` files with passwords, `node_modules` and `.venv` out of the repository. This very project ignores `.env` and `db.sqlite3`.",
+          "code_example": "# .gitignore\n.env\n.venv/\n__pycache__/",
+          "interview_question": "A file is already committed. Adding it to `.gitignore` did not stop tracking it. Why, and what do you do?",
+          "interview_answer": "`.gitignore` only affects untracked files. Run `git rm --cached path` to stop tracking it (your local copy stays), then commit. If it held a secret, also rotate the secret, because it remains in history.",
+          "options": [
+            {
+              "text": ".gitkeep"
+            },
+            {
+              "text": ".gitconfig"
+            },
+            {
+              "text": "README.md"
+            },
+            {
+              "text": ".gitignore",
+              "correct": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

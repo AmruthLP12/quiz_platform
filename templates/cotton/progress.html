@@ -1,0 +1,4 @@
+<c-vars value max tone="primary" />
+<div role="progressbar" aria-valuenow="{{ value }}" aria-valuemin="0" aria-valuemax="{{ max }}" class="h-2 w-full overflow-hidden rounded-full bg-muted">
+  <div class="h-full rounded-full {% if tone == 'danger' %}bg-danger{% elif tone == 'success' %}bg-success{% else %}bg-primary{% endif %}" style="width: {% widthratio value max 100 %}%"></div>
+</div>

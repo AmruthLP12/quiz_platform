@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{# Puts every django-allauth page (sign in, sign up, ...) inside the site layout. #}
+{% block title %}{% block head_title %}{% endblock %} · {{ SITE_NAME }}{% endblock %}
+{% block main_class %}auth max-w-md{% endblock %}

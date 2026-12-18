@@ -1,0 +1,7 @@
+<c-vars steps />
+{# One segment per question. Answered ones show how you did. #}
+<ol class="flex gap-1.5" aria-label="Questions in this quiz">
+  {% for state in steps %}
+    <li class="h-2 flex-1 rounded-full {% if state == 'right' %}bg-success{% elif state == 'wrong' %}bg-danger{% elif state == 'current' %}bg-primary{% else %}bg-border{% endif %}"><span class="sr-only">Question {{ forloop.counter }}: {{ state }}</span></li>
+  {% endfor %}
+</ol>
