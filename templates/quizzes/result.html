@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load quiz_extras %}
 {% block title %}Result · {{ SITE_NAME }}{% endblock %}
+{% block main_class %}max-w-4xl{% endblock %}
 {% block content %}
 {% include "quizzes/_header.html" %}
 <p class="mt-2 font-display text-7xl font-extrabold leading-none sm:text-8xl"><span class="marker px-1">{{ session.score }}/{{ total }}</span></p>

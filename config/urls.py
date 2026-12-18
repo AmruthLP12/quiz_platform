@@ -17,6 +17,7 @@ Including another URLconf
 from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
+from apps.accounts.views import profile
 from apps.dashboard.views import home, progress
 
 admin.site.site_header = f'{settings.SITE_NAME} admin'
@@ -25,6 +26,7 @@ admin.site.site_title = settings.SITE_NAME
 urlpatterns = [
     path('', home, name='home'),
     path('progress/', progress, name='progress'),
+    path('profile/', profile, name='profile'),
     path('quiz/', include('apps.quizzes.urls')),
     path('accounts/', include('allauth.urls')),
     path('admin/', admin.site.urls),

@@ -146,16 +146,30 @@ class ProgressTests(TestCase):
         self.assertEqual(nxt["topic"], later)
         self.assertEqual(nxt["reason"], "Pick up where you left off")
 
-    def test_brand_new_user_still_sees_courses_and_a_first_step(self):
-        t = self.topic("a", 3)
+    def test_brand_new_user_sees_no_courses_and_is_pointed_to_the_home_page(self):
+        self.topic("a", 3)
         contents = progress_summary(self.user)["contents"]
-        self.assertEqual(contents["next_up"]["topic"], t)
-        self.assertEqual(contents["next_up"]["reason"], "Start something new")
+        self.assertEqual((contents["groups"], contents["next_up"], contents["all_done"]), ([], None, False))
+        self.client.force_login(self.user)
+        r = self.client.get(reverse("progress"))
+        self.assertContains(r, "Choose a topic")
+        self.assertNotContains(r, "Your courses")
+        self.assertNotContains(r, "Questions per day")  # charts wait for the first answers
+
+    def test_only_started_courses_are_listed_but_all_their_topics_are(self):
+        other = Course.objects.create(title="Other", slug="other", is_published=True)
+        untouched = Topic.objects.create(course=other, title="Never opened", slug="no", is_published=True)
+        make_questions(untouched, 3)
+        a = self.topic("a", 3)
+        self.topic("b", 3)  # same course, not started: still listed as the next thing to do
+        self.play(a, [True, True, True])
+        groups = progress_summary(self.user)["contents"]["groups"]
+        self.assertEqual([g["course"].slug for g in groups], ["py"])
+        self.assertEqual([t.title for t in groups[0]["topics"]], ["A", "B"])
         self.client.force_login(self.user)
         r = self.client.get(reverse("progress"))
         self.assertContains(r, "Your courses")
-        self.assertContains(r, "Next up")
-        self.assertNotContains(r, "Questions per day")  # charts wait for the first answers
+        self.assertNotContains(r, "Never opened")
 
     def test_all_done_message(self):
         self.play(self.topic("a", 3), [True, True, True])
@@ -173,6 +187,56 @@ class ProgressTests(TestCase):
         self.client.force_login(self.user)
         r = self.client.get(reverse("progress"))
         for text in ("Questions per day", "Quiz scores", "Right answers by difficulty", "View as table", "Day in a row", "<polyline"):
+            self.assertContains(r, text)
+
+
+    # ---- profile calendar ----
+
+    def test_calendar_shape_and_shades(self):
+        from apps.dashboard.services import calendar
+
+        t = self.topic("a", 12)
+        self.play(t, [True] * 10)  # 10 answers today -> shade 3 (10 to 19)
+        cal = calendar(self.user)
+        self.assertEqual(len(cal["calendar"]), 53)
+        self.assertTrue(all(len(c["cells"]) == 7 for c in cal["calendar"]))
+        last = cal["calendar"][-1]["cells"]
+        today_cell = [c for c in last if c and c["n"]][0]
+        self.assertEqual((today_cell["n"], today_cell["level"]), (10, 3))
+        self.assertEqual((cal["year_total"], cal["year_active_days"]), (10, 1))
+
+    def test_calendar_has_no_future_days(self):
+        from django.utils import timezone
+
+        from apps.dashboard.services import calendar
+
+        cells = [c for col in calendar(self.user)["calendar"] for c in col["cells"] if c]
+        self.assertEqual(max(c["date"] for c in cells), timezone.localdate())
+
+    def test_shade_thresholds(self):
+        from apps.dashboard.services import LEVEL_STARTS
+
+        self.assertEqual([sum(n >= t for t in LEVEL_STARTS) for n in (0, 1, 4, 5, 9, 10, 19, 20, 99)], [0, 1, 1, 2, 2, 3, 3, 4, 4])
+
+    def test_longest_streak_survives_a_later_gap(self):
+        from apps.dashboard.services import calendar
+
+        for ago in (1, 2, 3, 4, 8, 9):  # a run of 4, a gap, then a run of 2
+            self.set_day(self.play(self.topic(f"t{ago}", 1), [True]), ago)
+        cal = calendar(self.user)
+        self.assertEqual((cal["current_streak"], cal["longest_streak"]), (4, 4))
+
+    def test_longest_streak_is_zero_without_activity(self):
+        from apps.dashboard.services import calendar
+
+        cal = calendar(self.user)
+        self.assertEqual((cal["current_streak"], cal["longest_streak"], cal["year_total"]), (0, 0, 0))
+
+    def test_profile_page_draws_the_calendar(self):
+        self.play(self.topic("a", 2), [True, False])
+        self.client.force_login(self.user)
+        r = self.client.get(reverse("profile"))
+        for text in ("2 questions in the last year", "View as table", "Darker means more"):
             self.assertContains(r, text)
 
 

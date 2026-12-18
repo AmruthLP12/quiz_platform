@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load quiz_extras %}
 {% block title %}{% if attempt.is_correct %}Correct{% else %}Not quite{% endif %} · {{ SITE_NAME }}{% endblock %}
+{% block main_class %}max-w-4xl{% endblock %}
 {% block content %}
 {% include "quizzes/_header.html" with position=attempt.position %}
 <div class="mt-3"><c-steps :steps="steps" /></div>

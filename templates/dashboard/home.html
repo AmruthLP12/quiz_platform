@@ -65,7 +65,7 @@
 </form>
 {% endif %}
 
-<div id="results" class="mt-8 grid scroll-mt-4 gap-6">
+<div id="results" class="mt-8 grid scroll-mt-4 items-start gap-6 md:grid-cols-2 2xl:grid-cols-3">
   {% for g in groups %}
     <section class="tone-{{ g.course.color }} overflow-hidden rounded-2xl border border-border bg-surface">
       <header class="flex items-start gap-4 bg-(--tone-soft) p-5">

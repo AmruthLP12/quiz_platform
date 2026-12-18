@@ -5,6 +5,7 @@
 
 {% if not quizzes and not answered %}
   <p class="mt-3 text-muted-foreground">Finish a quiz and your scores, streak and charts will show up here.</p>
+  <c-link-button href="{% url 'home' %}" class="mt-5">Choose a topic</c-link-button>
 {% endif %}
 
 {% with n=contents.next_up %}
@@ -36,7 +37,8 @@
     <div class="bg-surface p-4"><dd class="font-display text-3xl font-extrabold">{{ streak }}</dd><dt class="text-sm text-muted-foreground">{% if streak == 1 %}Day{% else %}Days{% endif %} in a row</dt></div>
   </dl>
 
-  <section class="mt-6 rounded-2xl border border-border bg-surface p-5" aria-labelledby="h-days">
+  <div class="mt-6 grid items-start gap-6 lg:grid-cols-2">
+  <section class="rounded-2xl border border-border bg-surface p-5" aria-labelledby="h-days">
     <h2 id="h-days" class="text-lg font-bold">Questions per day</h2>
     <p class="text-sm text-muted-foreground">
       {% if active_days %}You practised on {{ active_days }} of the last {{ days|length }} days. Most in one day: {{ best_day }}.{% else %}Nothing in the last {{ days|length }} days. One quiz today starts a new streak.{% endif %}
@@ -58,7 +60,7 @@
     </details>
   </section>
 
-  <section class="mt-6 rounded-2xl border border-border bg-surface p-5" aria-labelledby="h-trend">
+  <section class="rounded-2xl border border-border bg-surface p-5" aria-labelledby="h-trend">
     <h2 id="h-trend" class="text-lg font-bold">Quiz scores</h2>
     {% if trend|length > 1 %}
       <p class="text-sm text-muted-foreground">Your last {{ trend|length }} quizzes, oldest to newest. Latest: {{ history.0.pct }}%. The dashed line is {{ weak_below }}%, where a topic starts to need practice.</p>
@@ -96,7 +98,7 @@
   </section>
 
   {% if difficulty_bars %}
-    <section class="mt-6 rounded-2xl border border-border bg-surface p-5" aria-labelledby="h-diff">
+    <section class="rounded-2xl border border-border bg-surface p-5 lg:col-span-2" aria-labelledby="h-diff">
       <h2 id="h-diff" class="text-lg font-bold">Right answers by difficulty</h2>
       <ul class="mt-4 grid gap-4">
         {% for d in difficulty_bars %}
@@ -111,12 +113,15 @@
       </ul>
     </section>
   {% endif %}
+  </div>
 {% endif %}
 
+{% if contents.groups %}
 <h2 class="mt-10 text-xl font-bold">Your courses</h2>
-<p class="mt-1 text-sm text-muted-foreground">A topic is done when you have answered 3 of its questions and got at least {{ weak_below }}% right.</p>
+<p class="mt-1 text-sm text-muted-foreground">Courses you have started. A topic is done when you have answered 3 of its questions and got at least {{ weak_below }}% right.</p>
+<div class="mt-4 grid items-start gap-4 md:grid-cols-2 2xl:grid-cols-3">
 {% for g in contents.groups %}
-  <section class="tone-{{ g.course.color }} mt-4 overflow-hidden rounded-2xl border border-border bg-surface">
+  <section class="tone-{{ g.course.color }} overflow-hidden rounded-2xl border border-border bg-surface">
     <header class="bg-(--tone-soft) p-4">
       <div class="flex items-baseline justify-between gap-3">
         <h3 class="font-display text-lg font-bold">{{ g.course.title }}</h3>
@@ -151,9 +156,13 @@
     </ul>
   </section>
 {% endfor %}
+</div>
+{% endif %}
 
 {% if quizzes or answered %}
-  <h2 class="mt-10 text-xl font-bold">Topics, weakest first</h2>
+<div class="mt-10 grid items-start gap-x-6 lg:grid-cols-2">
+<div>
+  <h2 class="text-xl font-bold">Topics, weakest first</h2>
   {% if topics %}
     <ul class="mt-3 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
       {% for t in topics %}
@@ -181,7 +190,9 @@
     <p class="mt-2 text-sm text-muted-foreground">A topic is listed here after you answer 3 questions in it.</p>
   {% endif %}
 
-  <h2 class="mt-10 text-xl font-bold">Recent quizzes</h2>
+</div>
+<div class="mt-10 lg:mt-0">
+  <h2 class="text-xl font-bold">Recent quizzes</h2>
   <ul class="mt-3 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-surface">
     {% for s in history %}
       <li>
@@ -197,5 +208,7 @@
       <li class="p-4 text-sm text-muted-foreground">No finished quizzes yet.</li>
     {% endfor %}
   </ul>
+</div>
+</div>
 {% endif %}
 {% endblock %}

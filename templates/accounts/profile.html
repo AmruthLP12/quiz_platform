@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Profile · {{ SITE_NAME }}{% endblock %}
+{% block content %}
+<header class="flex items-center gap-4">
+  <span class="grid size-16 shrink-0 place-items-center rounded-full bg-primary font-display text-2xl font-extrabold text-primary-foreground" aria-hidden="true">{{ user.initials }}</span>
+  <div class="min-w-0">
+    <h1 class="truncate text-3xl font-extrabold">{{ user.display_name }}</h1>
+    <p class="truncate text-muted-foreground">{{ user.email }}</p>
+    <p class="text-sm text-muted-foreground">Member since {{ user.date_joined|date:"F Y" }}</p>
+  </div>
+</header>
+
+<section class="mt-8 rounded-2xl border border-border bg-surface p-5" aria-labelledby="h-cal">
+  <h2 id="h-cal" class="text-lg font-bold">{{ year_total }} question{{ year_total|pluralize }} in the last year</h2>
+  <p class="text-sm text-muted-foreground">
+    You practised on {{ year_active_days }} day{{ year_active_days|pluralize }}. Current streak: {{ current_streak }}. Longest streak: {{ longest_streak }}.
+  </p>
+
+  <div class="mt-4 flex gap-2">
+    <div class="flex shrink-0 flex-col gap-0.5 pt-[18px] text-[10px] leading-3 text-muted-foreground" aria-hidden="true">
+      <span class="h-3">Mon</span><span class="h-3"></span><span class="h-3">Wed</span><span class="h-3"></span><span class="h-3">Fri</span><span class="h-3"></span><span class="h-3"></span>
+    </div>
+    <div id="calendar" class="overflow-x-auto pb-2">
+      <div class="flex w-max gap-0.5">
+        {% for col in calendar %}
+          <div class="flex flex-col gap-0.5">
+            <span class="h-4 whitespace-nowrap text-[10px] leading-4 text-muted-foreground">{{ col.label }}</span>
+            {% for c in col.cells %}
+              {% if c %}
+                <span class="size-3 rounded-[3px] {% if c.level == 0 %}bg-muted{% elif c.level == 1 %}bg-primary/25{% elif c.level == 2 %}bg-primary/50{% elif c.level == 3 %}bg-primary/75{% else %}bg-primary{% endif %}" title="{{ c.date|date:'j M Y' }}: {{ c.n }} question{{ c.n|pluralize }}"></span>
+              {% else %}
+                <span class="size-3"></span>
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <script>document.getElementById("calendar").scrollLeft = 99999;</script>
+
+  <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+    <span>Darker means more questions that day: 1 to 4, 5 to 9, 10 to 19, 20 or more.</span>
+    <span class="flex items-center gap-1" aria-hidden="true">Less
+      <span class="size-3 rounded-[3px] bg-muted"></span><span class="size-3 rounded-[3px] bg-primary/25"></span><span class="size-3 rounded-[3px] bg-primary/50"></span><span class="size-3 rounded-[3px] bg-primary/75"></span><span class="size-3 rounded-[3px] bg-primary"></span>More
+    </span>
+  </div>
+
+  <details class="mt-3">
+    <summary class="cursor-pointer text-sm font-semibold text-primary">View as table</summary>
+    <table class="mt-2 w-full text-left text-sm">
+      <thead><tr><th class="py-1 font-semibold">Month</th><th class="py-1 font-semibold">Days practised</th><th class="py-1 font-semibold">Questions</th></tr></thead>
+      <tbody>{% for m in calendar_months %}<tr class="border-t border-border"><td class="py-1">{{ m.label|date:"F Y" }}</td><td class="py-1 tabular-nums">{{ m.days }}</td><td class="py-1 tabular-nums">{{ m.answered }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </details>
+</section>
+
+<div class="mt-6 grid items-start gap-6 lg:grid-cols-2">
+<section class="rounded-2xl border border-border bg-surface p-5" aria-labelledby="h-name">
+  <h2 id="h-name" class="text-lg font-bold">Your name</h2>
+  <div class="auth">
+    <form method="post" class="!mt-0">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Save name</button>
+    </form>
+  </div>
+  <p class="mt-3 text-sm text-muted-foreground">Your email comes from how you signed up and can't be changed here.</p>
+</section>
+
+<section class="rounded-2xl border border-border bg-surface p-5" aria-labelledby="h-pw">
+  <h2 id="h-pw" class="text-lg font-bold">Password</h2>
+  {% if has_password %}
+    <p class="mt-1 text-sm text-muted-foreground">Choose a new password for signing in with your email.</p>
+    <c-link-button href="{% url 'account_change_password' %}" variant="outline" class="mt-4">Change password</c-link-button>
+  {% else %}
+    <p class="mt-1 text-sm text-muted-foreground">You signed in with Google, so you have no password yet. Set one if you also want to sign in with your email.</p>
+    <c-link-button href="{% url 'account_set_password' %}" variant="outline" class="mt-4">Set a password</c-link-button>
+  {% endif %}
+</section>
+</div>
+
+<c-link-button href="{% url 'account_logout' %}" variant="outline" class="mt-8">Sign out</c-link-button>
+{% endblock %}
